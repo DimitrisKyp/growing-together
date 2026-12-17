@@ -190,7 +190,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 0.6 Set up next-intl with English and Greek; CI fails on missing keys
 - [x] 0.7 Build the theme system with two themes and the basic layout
 - [ ] 0.8 Add error tracking that excludes message text and personal data
-- [ ] 0.9 Set up a local Postgres for development and tests, and point `.env.local` to it. **Must be done before the first friend signs up (1.6)**; until then, local work uses the production database
+- [x] 0.9 Set up a local Postgres for development and tests; keep the production address in a separate file that only `db:migrate:production` uses
 
 **Done when:** an empty bilingual, themed page is live and CI passes.
 

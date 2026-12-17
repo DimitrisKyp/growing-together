@@ -4,13 +4,16 @@ Plan birthdays with your friends: secretly, openly, or for yourself. The plan an
 
 ## Run it
 
-Needs Node 26.
+Needs Node 26 and PostgreSQL 17 installed (on Windows; set `PG_BIN` if it is in another folder).
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the database addresses
+cp .env.example .env.local
+npm run db:init              # creates a local database and fills in .env.local
 npm run dev
 ```
+
+After restarting the PC, run `npm run db:start` first.
 
 Open http://localhost:3000. It sends you to `/en` or `/el`.
 
@@ -22,7 +25,9 @@ Open http://localhost:3000. It sends you to `/en` or `/el`.
 | `npm run format` | Formats the code |
 | `npm run build` | Production build |
 | `npm run db:generate` | Writes a migration from changes in `src/db/schema` |
-| `npm run db:migrate` | Applies migrations to the database in `.env.local` (**production**, until task 0.9 is done) |
+| `npm run db:migrate` | Applies migrations to the **local** database; refuses any other |
+| `npm run db:migrate:production` | Applies migrations to **production**, using the address in `.env.production-db` |
+| `npm run db:start` / `db:stop` / `db:status` | Controls the local database server |
 
 ## Where things are
 
