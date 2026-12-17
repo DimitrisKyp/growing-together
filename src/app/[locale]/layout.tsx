@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Commissioner } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { InlineScript } from "@/components/InlineScript";
 import { SiteHeader } from "@/components/SiteHeader";
 import { routing } from "@/i18n/routing";
+import { commissioner } from "@/lib/fonts";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "../globals.css";
-
-// Chosen because it has Greek letters; many Google fonts don't.
-const commissioner = Commissioner({ variable: "--font-commissioner", subsets: ["latin", "greek"] });
 
 export function generateStaticParams() {
   return routing.locales.map(locale => ({ locale }));

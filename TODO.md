@@ -133,7 +133,7 @@ For a secret event, a person with a pending invitation sees only who invited the
 
 - Every query goes through a server-only data access layer that calls `can()`. Hiding a button is not a permission check.
 - List queries filter in SQL, so hidden rows never leave the database.
-- "Not allowed" and "does not exist" both return the same 404. A 403 would confirm that the event exists.
+- "Not allowed" and "does not exist" both return the same 404. A 403 would confirm that the event exists. In this Next.js version, the browser draws the `notFound()` message and a page that has started streaming keeps status 200, so event pages show the same "not found" content for both cases, and the nosy test compares the full responses.
 - Enable RLS on every table with no public policies. This blocks Supabase's public Data API; Drizzle connects on the server with a role that bypasses RLS, so `can()` is the real guard there.
 
 ### Event lifecycle
@@ -185,7 +185,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 0.1 Create the Next.js app with strict TypeScript, ESLint and Prettier
 - [x] 0.2 Create the production Supabase project; connect with TLS and a verified certificate
 - [ ] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup. *Code is ready; tick when the first migration has run*
-- [ ] 0.4 Deploy to Vercel. Give `DATABASE_URL` to Production only, and turn preview deployments off until they have their own test database
+- [x] 0.4 Deploy to Vercel from `main` only, in Frankfurt. Preview deployments stay off until they have their own test database
 - [x] 0.5 Add CI: type check, lint, tests, build
 - [x] 0.6 Set up next-intl with English and Greek; CI fails on missing keys
 - [x] 0.7 Build the theme system with two themes and the basic layout
