@@ -183,13 +183,14 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 ### Phase 0: Foundation
 
 - [x] 0.1 Create the Next.js app with strict TypeScript, ESLint and Prettier
-- [ ] 0.2 Create separate Supabase projects for development and production
-- [ ] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup. *Code is ready; tick when the first migration has run on the development database*
-- [ ] 0.4 Deploy to Vercel with preview deployments that never use the production database
-- [ ] 0.5 Add CI: type check, lint, tests, build. *Workflow is written; tick when it passes on GitHub*
+- [x] 0.2 Create the production Supabase project; connect with TLS and a verified certificate
+- [ ] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup. *Code is ready; tick when the first migration has run*
+- [ ] 0.4 Deploy to Vercel. Give `DATABASE_URL` to Production only, and turn preview deployments off until they have their own test database
+- [x] 0.5 Add CI: type check, lint, tests, build
 - [x] 0.6 Set up next-intl with English and Greek; CI fails on missing keys
 - [x] 0.7 Build the theme system with two themes and the basic layout
 - [ ] 0.8 Add error tracking that excludes message text and personal data
+- [ ] 0.9 Set up a local Postgres for development and tests, and point `.env.local` to it. **Must be done before the first friend signs up (1.6)**; until then, local work uses the production database
 
 **Done when:** an empty bilingual, themed page is live and CI passes.
 
