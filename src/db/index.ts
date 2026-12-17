@@ -1,0 +1,13 @@
+import "server-only";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import { env } from "@/lib/env";
+import * as schema from "./schema";
+
+// Every running server instance has its own pool, so it stays small: Supabase's pooler does the sharing.
+// In development it is kept on globalThis, because each hot reload would otherwise open a new one.
+const globalForDb = globalThis as typeof globalThis & { pool?: Pool };
+const pool = globalForDb.pool ?? new Pool({ connectionString: env.DATABASE_URL, max: 5 });
+if (process.env.NODE_ENV !== "production") globalForDb.pool = pool;
+
+export const db = drizzle(pool, { schema });

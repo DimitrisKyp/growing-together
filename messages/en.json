@@ -1,0 +1,32 @@
+{
+  "App": {
+    "name": "Growing Together",
+    "description": "Plan birthdays with your friends, behind their backs or right in front of them.",
+    "skipToContent": "Skip to content"
+  },
+  "Language": {
+    "label": "Language"
+  },
+  "Theme": {
+    "label": "Theme",
+    "system": "Same as device",
+    "daylight": "Daylight",
+    "midnight": "Midnight"
+  },
+  "Home": {
+    "title": "Getting older is mandatory. Doing it alone isn't.",
+    "intro": "Plan parties for the people you love enough to make fun of.",
+    "secretTitle": "Secret",
+    "secretText": "Plan behind their back. For once, it's a good thing.",
+    "openTitle": "Open",
+    "openText": "They know about the party. The gifts are still none of their business.",
+    "selfTitle": "Your own",
+    "selfText": "Throw your own party. Nobody is judging. Much.",
+    "status": "We're still building this. You'll only get older while you wait."
+  },
+  "NotFound": {
+    "title": "Nothing to see here",
+    "text": "This page doesn't exist. Or you weren't invited. Awkward either way.",
+    "back": "Back to the start"
+  }
+}
