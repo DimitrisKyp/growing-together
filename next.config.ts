@@ -16,6 +16,10 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Needed for src/app/global-not-found.tsx: our root layout is inside [locale], so it can't serve unknown addresses.
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       "*.css": {
