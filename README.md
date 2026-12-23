@@ -15,6 +15,8 @@ npm run dev
 
 After restarting the PC, run `npm run db:start` first.
 
+Then apply migrations with `npm run db:migrate`. Emails (sign-up links, password resets) are printed in the `npm run dev` terminal instead of being sent.
+
 Open http://localhost:3000. It sends you to `/en` or `/el`.
 
 ## Commands

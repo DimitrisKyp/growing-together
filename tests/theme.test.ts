@@ -35,6 +35,8 @@ describe.each(THEMES)("theme %s", theme => {
     ["accent", "background"],
     ["accent", "surface"],
     ["on-accent", "accent"],
+    ["danger", "background"],
+    ["danger", "surface"],
   ])("%s on %s is readable (4.5:1)", (text, background) => {
     expect(contrast(c[text], c[background])).toBeGreaterThanOrEqual(4.5);
   });
