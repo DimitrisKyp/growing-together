@@ -184,7 +184,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 
 - [x] 0.1 Create the Next.js app with strict TypeScript, ESLint and Prettier
 - [x] 0.2 Create the production Supabase project; connect with TLS and a verified certificate
-- [ ] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup. *Code is ready; tick when the first migration has run*
+- [ ] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup. *The first migration (auth tables) is in `drizzle/`; tick when `npm run db:migrate:production` has run it*
 - [x] 0.4 Deploy to Vercel from `main` only, in Frankfurt. Preview deployments stay off until they have their own test database
 - [x] 0.5 Add CI: type check, lint, tests, build
 - [x] 0.6 Set up next-intl with English and Greek; CI fails on missing keys
@@ -196,10 +196,10 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 
 ### Phase 1: Accounts and friends
 
-- [ ] 1.1 Set up Better Auth: email + password, verification, password reset
+- [x] 1.1 Set up Better Auth: email + password, verification, password reset. Sign-up stays closed unless `ALLOW_OPEN_SIGN_UP=true`, until invitations exist
 - [ ] 1.2 Add Google sign-in and define when accounts may be linked
 - [ ] 1.3 Review session security: cookie flags, expiry, revocation, CSRF
-- [ ] 1.4 Add rate limits to sign-in, password reset and invitations
+- [ ] 1.4 Add rate limits to sign-in, password reset and invitations. The forms call Better Auth from Server Actions, which its built-in limiter does not cover, and its default memory store is per serverless instance: use a database-backed limit
 - [ ] 1.5 Build onboarding and profile: one picture, name, birthday, language, theme, roast level
 - [ ] 1.6 Email invitations: random token stored as a hash, single use, expires in 7 days
 - [ ] 1.7 Accept, decline, revoke and resend invitations; remove or block a friend

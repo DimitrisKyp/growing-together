@@ -1,19 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "@/lib/env-schema";
 
+const VALID = {
+  DATABASE_URL: "postgresql://user:pass@localhost:5432/app",
+  BETTER_AUTH_SECRET: "x".repeat(32),
+  BETTER_AUTH_URL: "http://localhost:3000",
+  EMAIL_TRANSPORT: "console",
+};
+
 describe("parseEnv", () => {
-  it("accepts a Postgres address", () => {
-    const DATABASE_URL = "postgresql://user:pass@localhost:5432/app";
-    expect(parseEnv({ DATABASE_URL })).toEqual({ DATABASE_URL });
+  it("accepts a complete local setup, with sign-up closed by default", () => {
+    expect(parseEnv(VALID)).toMatchObject({ ...VALID, ALLOW_OPEN_SIGN_UP: false });
   });
 
-  it("names the variable that is missing", () => {
-    expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
+  it("names the variables that are missing", () => {
+    expect(() => parseEnv({})).toThrow(/DATABASE_URL[\s\S]*BETTER_AUTH_SECRET[\s\S]*BETTER_AUTH_URL[\s\S]*EMAIL_TRANSPORT/);
   });
 
   it("never prints a wrong value, because it could be a secret", () => {
-    const read = () => parseEnv({ DATABASE_URL: "https://user:hunter2@example.com" });
+    const read = () => parseEnv({ ...VALID, DATABASE_URL: "https://user:hunter2@example.com" });
     expect(read).toThrow(/DATABASE_URL/);
     expect(read).not.toThrow(/hunter2/);
+  });
+
+  it("rejects a short auth secret", () => {
+    expect(() => parseEnv({ ...VALID, BETTER_AUTH_SECRET: "short" })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it("opens sign-up only for the exact value true", () => {
+    expect(parseEnv({ ...VALID, ALLOW_OPEN_SIGN_UP: "true" }).ALLOW_OPEN_SIGN_UP).toBe(true);
+    expect(() => parseEnv({ ...VALID, ALLOW_OPEN_SIGN_UP: "yes" })).toThrow(/ALLOW_OPEN_SIGN_UP/);
+  });
+
+  it("needs a key and a sender to send with Resend", () => {
+    expect(() => parseEnv({ ...VALID, EMAIL_TRANSPORT: "resend" })).toThrow(/RESEND_API_KEY[\s\S]*EMAIL_FROM/);
+    const resend = { ...VALID, EMAIL_TRANSPORT: "resend", RESEND_API_KEY: "re_x", EMAIL_FROM: "App <a@example.com>" };
+    expect(parseEnv(resend).EMAIL_TRANSPORT).toBe("resend");
+  });
+
+  it("refuses to print emails on Vercel, where the terminal is a shared log", () => {
+    expect(() => parseEnv({ ...VALID, VERCEL: "1" })).toThrow(/EMAIL_TRANSPORT/);
   });
 });

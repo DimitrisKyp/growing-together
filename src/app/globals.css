@@ -12,6 +12,7 @@
   --on-accent: #ffffff;
   --border: #e5d6c8;
   --control: #8a7888;
+  --danger: #b0262c;
 }
 
 [data-theme="midnight"] {
@@ -24,6 +25,7 @@
   --on-accent: #221a2e;
   --border: #43345a;
   --control: #8f7ca8;
+  --danger: #ff9d94;
 }
 
 /* Nothing chosen: follow the device. Keep in step with "midnight" (tests/theme.test.ts checks). */
@@ -38,6 +40,7 @@
     --on-accent: #221a2e;
     --border: #43345a;
     --control: #8f7ca8;
+    --danger: #ff9d94;
   }
 }
 
@@ -50,6 +53,7 @@
   --color-on-accent: var(--on-accent);
   --color-border: var(--border);
   --color-control: var(--control);
+  --color-danger: var(--danger);
   --font-sans: var(--font-commissioner);
 }
 

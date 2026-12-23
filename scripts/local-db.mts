@@ -109,6 +109,10 @@ async function init() {
     DATABASE_DIRECT_URL: address(DB_NAME),
     TEST_DATABASE_URL: address(TEST_DB_NAME),
   });
+  // Signs session cookies. Made here, so nobody copies one from a tutorial; an existing one is kept.
+  if (!/^BETTER_AUTH_SECRET=.+$/m.test(fs.readFileSync(ENV_FILE, "utf8"))) {
+    writeEnvValues({ BETTER_AUTH_SECRET: randomBytes(32).toString("hex") });
+  }
 
   console.log(`Databases ${DB_NAME} and ${TEST_DB_NAME} are ready; their addresses are in .env.local.`);
 }

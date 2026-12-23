@@ -19,8 +19,11 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: 1
-      # Placeholder: the build never connects to a database.
+      # Placeholders: the build never connects to a database, signs a session or sends an email.
       DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+      BETTER_AUTH_SECRET: ci-placeholder-not-a-real-secret-0000
+      BETTER_AUTH_URL: http://localhost:3000
+      EMAIL_TRANSPORT: console
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

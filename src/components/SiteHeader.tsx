@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { THEMES } from "@/lib/theme";
+import { AccountMenu, AccountMenuPlaceholder } from "./AccountMenu";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeSelect } from "./ThemeSelect";
 
@@ -21,6 +23,9 @@ export function SiteHeader() {
             label={theme("label")}
             options={[{ value: "system", label: theme("system") }, ...THEMES.map(value => ({ value, label: theme(value) }))]}
           />
+          <Suspense fallback={<AccountMenuPlaceholder />}>
+            <AccountMenu />
+          </Suspense>
         </div>
       </div>
     </header>
