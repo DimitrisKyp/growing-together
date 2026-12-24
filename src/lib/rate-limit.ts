@@ -34,6 +34,25 @@ export const RATE_LIMITS: Record<string, Rule[]> = {
   "/reset-password": [{ by: "ip", max: 10, seconds: 10 * MINUTE }],
 };
 
+// Every invitation sends an email to somebody who didn't ask for it.
+const INVITATION_RULES = {
+  bySender: { max: 10, seconds: 24 * HOUR },
+  // From all senders together, so a group can't flood one person.
+  toAddress: { max: 3, seconds: 24 * HOUR },
+};
+
+// A plain hash could be reversed by hashing every possible IP address; this one also needs the secret.
+const hashKey = (secret: string, parts: string[]) =>
+  createHmac("sha256", secret)
+    .update(JSON.stringify(["rate-limit", ...parts]))
+    .digest("base64url");
+
+export async function countInvitation(db: Database, secret: string, userId: string, email: string) {
+  const sender = await countAttempt(db, hashKey(secret, ["invitation", "sender", userId]), INVITATION_RULES.bySender);
+  if (!sender.allowed) return sender;
+  return countAttempt(db, hashKey(secret, ["invitation", "address", email]), INVITATION_RULES.toAddress);
+}
+
 // Counts one attempt and says whether it is allowed. It is a single statement, so Postgres makes simultaneous
 // attempts wait for each other: reading first and writing later would let them all through together.
 export async function countAttempt(db: Database, key: string, { max, seconds }: Pick<Rule, "max" | "seconds">) {
@@ -71,12 +90,6 @@ export async function deleteExpired(db: Database) {
 // A Better Auth "before" hook. It runs for our Server Actions (auth.api) and for direct requests to /api/auth,
 // so calling the endpoints without our forms doesn't avoid the limits.
 export function rateLimitHook(db: Database, secret: string) {
-  // A plain hash could be reversed by hashing every possible IP address; this one also needs the secret.
-  const hash = (parts: string[]) =>
-    createHmac("sha256", secret)
-      .update(JSON.stringify(["rate-limit", ...parts]))
-      .digest("base64url");
-
   return createAuthMiddleware(async ctx => {
     const rules = Object.hasOwn(RATE_LIMITS, ctx.path) ? RATE_LIMITS[ctx.path] : [];
     if (rules.length === 0) return;
@@ -92,7 +105,7 @@ export function rateLimitHook(db: Database, secret: string) {
       if (rule.by !== "ip" && !email) continue;
       const subject = { ip: [ip], "ip+email": [ip, email], email: [email] }[rule.by].map(part => part ?? "unknown");
 
-      const { allowed, isNew, retryAfter } = await countAttempt(db, hash([ctx.path, rule.by, ...subject]), rule);
+      const { allowed, isNew, retryAfter } = await countAttempt(db, hashKey(secret, [ctx.path, rule.by, ...subject]), rule);
       if (isNew) {
         const cleanUp = deleteExpired(db).catch(() => console.error("Deleting expired rate limits failed"));
         await ctx.context.runInBackgroundOrAwait(cleanUp);

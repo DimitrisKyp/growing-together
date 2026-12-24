@@ -32,7 +32,8 @@
   "Account": {
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "profile": "{name}: your profile"
+    "profile": "{name}: your profile",
+    "friends": "Friends"
   },
   "Profile": {
     "title": "Your profile",
@@ -64,6 +65,37 @@
     "errorName": "Enter your name, up to {max} characters.",
     "errorBirthday": "That date doesn't exist, or it's still in the future. Check the day, month and year.",
     "errorGeneric": "Something in the form isn't right. Reload the page and try again."
+  },
+  "Friends": {
+    "title": "Your friends",
+    "intro": "The people who know your birthday, and will use it.",
+    "none": "Nobody here yet. Invite someone before it gets awkward.",
+    "inviteTitle": "Invite a friend",
+    "email": "Your friend's email",
+    "emailHint": "We'll send one email with your name in it.",
+    "inviteSubmit": "Send invitation",
+    "inviteSending": "Sending…",
+    "sent": "Invitation sent to {email}. Now act natural.",
+    "waitingTitle": "Waiting for an answer",
+    "expires": "Works until {date}",
+    "errorEmail": "Enter a valid email address.",
+    "errorSelf": "That's you. You're already your own friend, hopefully.",
+    "errorAlreadyFriends": "You're already friends.",
+    "errorAlreadyInvited": "You've already invited this person. Give them a few days.",
+    "errorTooMany": "That's enough invitations for now. Try again tomorrow.",
+    "errorNotSent": "The email couldn't be sent. Please try again."
+  },
+  "Invitation": {
+    "title": "Invitation",
+    "heading": "{name} wants you here",
+    "intro": "Growing Together is where friends plan each other's birthdays. Say yes and you'll be connected.",
+    "emailHint": "The invitation works only with this address.",
+    "haveAccount": "I already have an account",
+    "accept": "Accept",
+    "otherAccount": "You're signed in with a different email address. Sign out, then open the link in your email again.",
+    "signOut": "Sign out",
+    "invalidTitle": "This invitation doesn't work",
+    "invalid": "It has expired, was already used, or isn't complete. Ask your friend for a new one."
   },
   "Auth": {
     "name": "Your name",
@@ -113,6 +145,8 @@
     "errorGeneric": "Something went wrong on our side. Please try again."
   },
   "Email": {
+    "inviteSubject": "{name} invited you to Growing Together",
+    "inviteText": "Hi!\n\n{name} invited you to Growing Together, a small app where friends plan birthdays together.\n\nOpen this link to answer:\n{link}\n\nIt works once, for 7 days, and only with this email address. If you don't know {name}, ignore this email and nothing will happen.\n\nGrowing Together",
     "verifySubject": "Confirm your email for Growing Together",
     "verifyText": "Hi!\n\nOpen this link to confirm your email address:\n{link}\n\nIt works for 24 hours. If you didn't sign up for Growing Together, ignore this email and nothing will happen.\n\nGrowing Together",
     "resetSubject": "Reset your Growing Together password",

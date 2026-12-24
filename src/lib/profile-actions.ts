@@ -1,27 +1,15 @@
 "use server";
 
-import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
 import type { z } from "zod";
 import { redirect } from "@/i18n/navigation";
-import { routing, type Locale } from "@/i18n/routing";
+import type { Locale } from "@/i18n/routing";
+import { readLocale, requireUser } from "./action-helpers";
 import { NAME_MAX_LENGTH } from "./auth-rules";
 import type { FormState } from "./form-state";
 import { onboardingInput, profileInput, readProfileForm } from "./profile-rules";
 import { saveProfile } from "./profile";
-import { getCurrentUser } from "./session";
-
-function readLocale(data: FormData): Locale {
-  const locale = data.get("locale");
-  return typeof locale === "string" && hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
-}
-
-// The page checks this too, but an action is a public endpoint of its own.
-async function requireUser(locale: Locale) {
-  const user = await getCurrentUser();
-  return user ?? redirect({ href: "/sign-in", locale });
-}
 
 async function invalid(error: z.ZodError, data: FormData, locale: Locale): Promise<FormState> {
   const t = await getTranslations({ locale, namespace: "Profile" });

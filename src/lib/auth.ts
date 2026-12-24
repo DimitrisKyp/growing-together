@@ -1,6 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
 import { db } from "@/db";
@@ -17,10 +18,13 @@ import {
 } from "./auth-rules";
 import { sendEmail } from "./email";
 import { env } from "./env";
+import { isInvited } from "./invitations";
 import { rateLimitHook } from "./rate-limit";
 
 // Also decides whether the pages show the Google button.
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+const openSignUp = env.ALLOW_OPEN_SIGN_UP;
 
 export const auth = betterAuth({
   appName: "Growing Together",
@@ -36,7 +40,6 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    disableSignUp: !env.ALLOW_OPEN_SIGN_UP,
     // No session until the email is confirmed, so nobody can sign up with someone else's address.
     requireEmailVerification: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
@@ -53,8 +56,6 @@ export const auth = betterAuth({
         google: {
           clientId: env.GOOGLE_CLIENT_ID as string,
           clientSecret: env.GOOGLE_CLIENT_SECRET,
-          // The same rule as the form. Without it, this button would be a way around invite-only.
-          disableSignUp: !env.ALLOW_OPEN_SIGN_UP,
           // A Google account can have an address that Google never confirmed.
           requireEmailVerification: true,
           // We use only the redirect to Google and back.
@@ -71,8 +72,19 @@ export const auth = betterAuth({
   // That is Better Auth's default as long as google is not in trustedProviders; tests/google-sign-in.test.ts checks it.
   account: { updateAccountOnSignIn: false },
 
-  // We only need to know who somebody is. Google's tokens would be secrets to protect for no benefit.
   databaseHooks: {
+    user: {
+      create: {
+        // The app is invite-only: every new account passes here, whether it comes from a form, a direct request or
+        // Google. For a password, Better Auth answers a 403 like a normal sign-up, so nobody learns who was invited.
+        // For Google, the code ends up in the address of the sign-in page.
+        before: async user => {
+          if (openSignUp || (await isInvited(user.email))) return;
+          throw new APIError("FORBIDDEN", { code: "signup_disabled" });
+        },
+      },
+    },
+    // We only need to know who somebody is. Google's tokens would be secrets to protect for no benefit.
     account: {
       create: {
         before: async account => ({ data: { ...account, accessToken: null, refreshToken: null, idToken: null } }),

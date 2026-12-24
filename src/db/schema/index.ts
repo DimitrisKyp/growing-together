@@ -3,3 +3,4 @@
 export * from "./auth";
 export * from "./rate-limits";
 export * from "./profiles";
+export * from "./friends";

@@ -4,7 +4,7 @@ import { googleEnabled } from "@/lib/auth";
 import { signInWithGoogle } from "@/lib/auth-actions";
 import { AuthForm } from "./AuthForm";
 
-export async function GoogleSignIn({ locale }: { locale: Locale }) {
+export async function GoogleSignIn({ locale, invitation }: { locale: Locale; invitation?: string }) {
   if (!googleEnabled) return null;
   const t = await getTranslations({ locale, namespace: "Auth" });
 
@@ -13,7 +13,7 @@ export async function GoogleSignIn({ locale }: { locale: Locale }) {
       <AuthForm
         action={signInWithGoogle}
         fields={[]}
-        hidden={{ locale }}
+        hidden={{ locale, ...(invitation && { invitation }) }}
         secondary
         submitLabel={
           <>

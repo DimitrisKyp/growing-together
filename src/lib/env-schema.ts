@@ -20,7 +20,7 @@ const envSchema = z
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
 
-    // Growing Together is invite-only. Until invitations exist (task 1.6), sign-up is closed unless this is "true".
+    // Growing Together is invite-only: creating an account needs an invitation, unless this is "true".
     ALLOW_OPEN_SIGN_UP: z
       .enum(["true", "false"])
       .default("false")

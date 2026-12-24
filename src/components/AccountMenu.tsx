@@ -19,9 +19,12 @@ export async function AccountMenu() {
   // A form, not a link: signing out changes something, and a link could be triggered by a prefetch or
   // another site. It also works before JavaScript has loaded.
   return (
-    <form action={signOut} className="flex items-center gap-2">
+    <form action={signOut} className="flex items-center gap-3">
       {user.sessionNeedsRefresh && <KeepSignedIn />}
       <input type="hidden" name="locale" value={locale} />
+      <Link href="/friends" className="flex min-h-11 items-center text-sm font-bold text-accent underline">
+        {t("friends")}
+      </Link>
       <Link
         href="/profile"
         aria-label={t("profile", { name: user.name })}

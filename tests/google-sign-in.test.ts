@@ -137,6 +137,46 @@ describe("an email that already has an account", () => {
   });
 });
 
+describe("invite-only sign-up", () => {
+  const signUp = async () => {
+    const response = await inviteOnlyAuth.handler(
+      new Request(`${BASE_URL}/api/auth/sign-up/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: BASE_URL, "x-forwarded-for": "192.0.2.1" },
+        body: JSON.stringify({ name: "Ann", email: "Ann@Example.com", password: "correct horse battery" }),
+      }),
+    );
+    const body = await response.json();
+    return { status: response.status, keys: Object.keys(body).sort(), userKeys: Object.keys(body.user ?? {}).sort() };
+  };
+  const invite = async (expiresAt: Date) => {
+    const [inviter] = await database.db.insert(schema.users).values({ name: "Bob", email: "bob@example.com" }).returning();
+    await database.db.insert(schema.invitations).values({ inviterId: inviter.id, email: ANN.email, tokenHash: "hash", expiresAt });
+  };
+  const annExists = async () => (await users()).some(user => user.email === ANN.email);
+
+  it("answers a direct request the same with and without an invitation, but creates only the invited account", async () => {
+    const refused = await signUp();
+    expect(await annExists()).toBe(false);
+    await invite(new Date(Date.now() + 60_000));
+    expect(await signUp()).toEqual(refused);
+    expect(refused.status).toBe(200);
+    expect(await annExists()).toBe(true);
+  });
+
+  it("lets an invited person in with Google", async () => {
+    await invite(new Date(Date.now() + 60_000));
+    expect(await signInWithGoogle(inviteOnlyAuth)).toMatchObject({ location: "/en", signedIn: true });
+  });
+
+  it("ignores an expired invitation", async () => {
+    await invite(new Date(Date.now() - 1000));
+    await signUp();
+    expect(await signInWithGoogle(inviteOnlyAuth)).toMatchObject({ location: "/en/sign-in?error=signup_disabled", signedIn: false });
+    expect(await annExists()).toBe(false);
+  });
+});
+
 describe("what Google sign-in refuses", () => {
   it("new people while the app is invite-only, but not those who have an account", async () => {
     expect(await signInWithGoogle(inviteOnlyAuth)).toMatchObject({ location: "/en/sign-in?error=signup_disabled", signedIn: false });

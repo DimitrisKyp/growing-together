@@ -202,8 +202,8 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 1.4 Add rate limits to sign-in, sign-up and password reset, counted in Postgres (`src/lib/rate-limit.ts`)
 - [x] 1.5a Build onboarding and profile: name, birthday, language, theme, roast level
 - [ ] 1.5b Add the profile picture: Supabase Storage, private bucket
-- [ ] 1.6 Email invitations: random token stored as a hash, single use, expires in 7 days. Rate limit sending them
-- [ ] 1.7 Accept, decline, revoke and resend invitations; remove or block a friend
+- [x] 1.6 Email invitations: random token stored as a hash, single use, expires in 7 days, limited per sender and per address. Accepting one makes the two people friends, and is the only way to get an account while sign-up is closed
+- [ ] 1.7 Decline, revoke and resend invitations; remove or block a friend
 - [ ] 1.8 Show friend lists to direct friends, with the option to hide yourself
 - [x] 1.9 **Resend setup**, needed before inviting anyone: until then `onboarding@resend.dev` only delivers to the Resend account's own address
   - Create a separate Resend account for Growing Together, so its email allowance and sender reputation stay apart from other projects
