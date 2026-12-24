@@ -171,7 +171,7 @@ export async function acceptEventInvitation(userId: string, invitationId: string
     if (!found) return null;
     const { id: eventId, visibility } = found.event;
     // Whoever has a row already keeps it as it is.
-    await tx.insert(eventPeople).values({ eventId, visibility, userId, role: "member" }).onConflictDoNothing();
+    await tx.insert(eventPeople).values({ eventId, visibility, userId, role: "member", rsvp: "going" }).onConflictDoNothing();
     await tx.delete(eventInvitations).where(eq(eventInvitations.id, invitationId));
     return eventId;
   });

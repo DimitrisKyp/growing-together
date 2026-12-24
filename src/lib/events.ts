@@ -7,7 +7,7 @@ import { MAX_ACTIVE_EVENTS, type NewEvent } from "./event-rules";
 import { selectFriends } from "./friends";
 import { can, type EventAction, type EventState, type Viewer } from "./permissions";
 
-// Reads the event tables, together with event-invitations.ts. Every function starts with the id of the person who is asking, from their
+// Reads the event tables, together with event-invitations.ts and event-tasks.ts. Every function starts with the id of the person who is asking, from their
 // session, and nothing leaves here without a yes from can().
 
 type EventRow = typeof events.$inferSelect;
@@ -36,14 +36,15 @@ export async function findEvent(userId: string, eventId: string, action: EventAc
     .where(eq(events.id, eventId));
   if (!row) return null;
   const viewer: Viewer = { role: row.role, isCelebrant: row.isCelebrant };
-  return can(viewer, action, stateOf(row.event, now)) ? { event: row.event, viewer } : null;
+  const may = (other: EventAction) => can(viewer, other, stateOf(row.event, now));
+  return may(action) ? { event: row.event, viewer, may } : null;
 }
 
 export async function getEvent(userId: string, eventId: string, now = new Date()) {
   const found = await findEvent(userId, eventId, "view", now);
   if (!found) return null;
   const people = await db
-    .select({ id: users.id, name: users.name, role: eventPeople.role, isCelebrant: eventPeople.isCelebrant })
+    .select({ id: users.id, name: users.name, role: eventPeople.role, isCelebrant: eventPeople.isCelebrant, rsvp: eventPeople.rsvp })
     .from(eventPeople)
     .innerJoin(users, eq(users.id, eventPeople.userId))
     .where(eq(eventPeople.eventId, eventId))
@@ -57,10 +58,11 @@ export async function getEvent(userId: string, eventId: string, now = new Date()
     stage,
     day: toDay(day),
     daysAway: daysAwayOf(found.event, now),
-    canInvite: stage === "planning" && can(found.viewer, "manageMembers", stateOf(found.event, now)),
+    canInvite: stage === "planning" && found.may("manageMembers"),
     celebrants: people.filter(person => person.isCelebrant).map(({ id, name }) => ({ name, isMe: id === userId })),
     // Without the celebrants of a secret event: they have no role.
-    members: people.flatMap(({ id, name, role }) => (role ? [{ name, role, isMe: id === userId }] : [])),
+    members: people.flatMap(({ id, name, role, rsvp }) => (role ? [{ name, role, rsvp, isMe: id === userId }] : [])),
+    canAnswer: found.may("answer"),
   };
 }
 
@@ -126,7 +128,7 @@ export async function createEvent(userId: string, { celebrants, ...input }: NewE
       .values({ ...input, timeZone })
       .returning({ id: events.id });
     await tx.insert(eventPeople).values([
-      { eventId: id, visibility, userId, role: "admin", isCelebrant: celebrants.includes(userId) },
+      { eventId: id, visibility, userId, role: "admin", rsvp: "going", isCelebrant: celebrants.includes(userId) },
       ...others.map(other => ({
         eventId: id,
         visibility,

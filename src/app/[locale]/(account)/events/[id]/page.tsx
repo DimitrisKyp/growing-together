@@ -5,17 +5,22 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { AuthHeading } from "@/components/AuthHeading";
+import { Checklist } from "@/components/Checklist";
+import { RsvpButtons } from "@/components/RsvpButtons";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { RSVPS } from "@/lib/event-rules";
+import { saveRsvpAction } from "@/lib/event-task-actions";
+import { getChecklist } from "@/lib/event-tasks";
 import { getEvent } from "@/lib/events";
 import { formatDay } from "@/lib/format-day";
 import { formatNames } from "@/lib/format-names";
 import { getCurrentUser } from "@/lib/session";
 
-type Params = PageProps<"/[locale]/events/[id]">["params"];
+type Props = PageProps<"/[locale]/events/[id]">;
 
 // Always the same title: a real one would show up for people who may not know about the event.
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Event" });
@@ -23,26 +28,30 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 // The id is unknown when the app is built, so everything that needs `params` waits inside <Suspense>.
-export default function EventPage({ params }: PageProps<"/[locale]/events/[id]">) {
+export default function EventPage(props: Props) {
   return (
     <Suspense>
-      <Event params={params} />
+      <Event {...props} />
     </Suspense>
   );
 }
 
-async function Event({ params }: { params: Params }) {
+async function Event({ params, searchParams }: Props) {
   const { locale, id } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const user = await getCurrentUser();
   if (!user) return redirect({ href: "/sign-in", locale });
 
   // One answer for "doesn't exist" and "you may not see it".
-  const event = z.uuid().safeParse(id).success ? await getEvent(user.id, id) : null;
+  const [event, checklist] = z.uuid().safeParse(id).success
+    ? await Promise.all([getEvent(user.id, id), getChecklist(user.id, id)])
+    : [null, null];
   if (!event) notFound();
 
   const t = await getTranslations({ locale, namespace: "Event" });
   const names = formatNames(locale, event.celebrants, t("you"));
+  const { deleted } = await searchParams;
+  const me = event.members.find(member => member.isMe);
   const isSecret = event.visibility === "secret" && event.stage === "planning";
   return (
     <>
@@ -56,12 +65,37 @@ async function Event({ params }: { params: Params }) {
           {event.daysAway < 0 ? t("daysAgo", { days: -event.daysAway }) : t("daysAway", { days: event.daysAway })}
         </span>
       </p>
+      {event.canAnswer && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-bold">{t("rsvpTitle")}</h2>
+          <RsvpButtons
+            action={saveRsvpAction}
+            hidden={{ locale, eventId: id }}
+            current={me?.rsvp ?? null}
+            choices={RSVPS.map(value => ({ value, label: t(`rsvp.${value}`) }))}
+            label={t("rsvpTitle")}
+          />
+        </section>
+      )}
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">{t("membersTitle")}</h2>
+        <div>
+          <h2 className="text-xl font-bold">{t("membersTitle")}</h2>
+          {event.canAnswer && (
+            <p className="text-sm text-muted">
+              {t("rsvpCount", {
+                going: event.members.filter(member => member.rsvp === "going").length,
+                maybe: event.members.filter(member => member.rsvp === "maybe").length,
+              })}
+            </p>
+          )}
+        </div>
         <ul className="flex flex-col gap-2">
           {event.members.map((member, index) => (
             <li key={index} className="flex justify-between gap-3 rounded-lg border border-border bg-surface p-3">
-              <span className="min-w-0 wrap-anywhere">{member.isMe ? t("youInList") : member.name}</span>
+              <span className="min-w-0 wrap-anywhere">
+                {member.isMe ? t("youInList") : member.name}
+                {event.canAnswer && <span className="block text-sm text-muted">{t(`memberRsvp.${member.rsvp ?? "none"}`)}</span>}
+              </span>
               {member.role === "admin" && <span className="shrink-0 text-sm text-muted">{t("admin")}</span>}
             </li>
           ))}
@@ -75,6 +109,15 @@ async function Event({ params }: { params: Params }) {
           </Link>
         )}
       </section>
+      {checklist && (
+        <Checklist
+          locale={locale}
+          eventId={id}
+          checklist={checklist}
+          names={names}
+          deleted={typeof deleted === "string" ? deleted : undefined}
+        />
+      )}
       <p>
         <Link href="/" className="font-bold text-accent underline">
           {t("back")}

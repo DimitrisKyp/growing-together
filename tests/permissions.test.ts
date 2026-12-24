@@ -19,6 +19,10 @@ const n = false;
 describe("people who are not the birthday person", () => {
   const table: Record<Exclude<EventAction, "viewHistory">, [admin: boolean, member: boolean, outsider: boolean]> = {
     view: [Y, Y, n],
+    answer: [Y, Y, n],
+    viewChecklist: [Y, Y, n],
+    viewSurpriseTasks: [Y, Y, n],
+    changeChecklist: [Y, Y, n],
     useMainChat: [Y, Y, n],
     useBackstageChat: [Y, Y, n],
     viewGifts: [Y, Y, n],
@@ -55,6 +59,10 @@ describe("the birthday person", () => {
   type Row = [secretBefore: boolean, secretAfter: boolean, open: boolean, selfOrganised: boolean];
   const table: Record<Exclude<EventAction, "viewHistory">, Row> = {
     view: [n, Y, Y, Y],
+    answer: [n, n, Y, Y],
+    viewChecklist: [n, n, Y, Y],
+    viewSurpriseTasks: [n, n, n, n],
+    changeChecklist: [n, n, Y, Y],
     useMainChat: [n, n, Y, Y],
     useBackstageChat: [n, n, n, n],
     viewGifts: [n, n, n, n],
@@ -87,8 +95,8 @@ describe("whatever the combination", () => {
     }
   });
 
-  it("the birthday person never gets to gifts, surprise costs or the backstage chat", () => {
-    const hidden: EventAction[] = ["viewGifts", "viewSurpriseCosts", "useBackstageChat", "moderateBackstageChat"];
+  it("the birthday person never gets to gifts, surprise costs, surprise tasks or the backstage chat", () => {
+    const hidden: EventAction[] = ["viewGifts", "viewSurpriseCosts", "viewSurpriseTasks", "useBackstageChat", "moderateBackstageChat"];
     for (const { viewer, state } of all) {
       if (viewer.isCelebrant) for (const action of hidden) expect(can(viewer, action, state)).toBe(false);
     }
@@ -104,10 +112,11 @@ describe("whatever the combination", () => {
     }
   });
 
-  it("photos need an open album, and completed events can't be completed, postponed or cancelled", () => {
+  it("photos need an open album, and completed events can't be planned, completed, postponed or cancelled", () => {
     for (const { viewer, state } of all) {
       if (!state.albumOpen) expect(can(viewer, "usePhotos", state)).toBe(false);
-      if (state.stage !== "planning") expect(can(viewer, "changeStage", state)).toBe(false);
+      if (state.stage === "planning") continue;
+      for (const action of ["changeStage", "answer", "changeChecklist"] as const) expect(can(viewer, action, state)).toBe(false);
     }
   });
 

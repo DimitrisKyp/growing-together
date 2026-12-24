@@ -4,6 +4,13 @@
 export const EVENT_ACTIONS = [
   // Know that the event exists; see its details and contributors.
   "view",
+  // Say whether they are coming.
+  "answer",
+  "viewChecklist",
+  // Tasks that are hidden from the celebrants.
+  "viewSurpriseTasks",
+  // Add, tick and take tasks. Whoever can't see surprise tasks can't change those either.
+  "changeChecklist",
   "useMainChat",
   "useBackstageChat",
   "viewGifts",
@@ -50,7 +57,12 @@ export function can(viewer: Viewer, action: EventAction, event: EventState): boo
   if (viewer.role === null) return false;
   const isAdmin = viewer.role === "admin";
   switch (action) {
+    case "answer":
+    case "changeChecklist":
+      return event.stage === "planning";
     case "view":
+    case "viewChecklist":
+    case "viewSurpriseTasks":
     case "usePhotos":
     case "useBackstageChat":
     case "viewGifts":
@@ -75,5 +87,5 @@ export function can(viewer: Viewer, action: EventAction, event: EventState): boo
 
 function isHiddenFromCelebrant(action: EventAction, event: EventState): boolean {
   if (event.visibility === "secret" && event.stage !== "completed") return true;
-  return ["useBackstageChat", "moderateBackstageChat", "viewGifts", "viewSurpriseCosts"].includes(action);
+  return ["useBackstageChat", "moderateBackstageChat", "viewGifts", "viewSurpriseCosts", "viewSurpriseTasks"].includes(action);
 }

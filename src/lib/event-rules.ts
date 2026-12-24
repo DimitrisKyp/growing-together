@@ -38,6 +38,13 @@ export type NewEvent = z.output<ReturnType<typeof eventInput>>;
 export const MAX_INVITED_AT_ONCE = 50;
 export const invitedInput = z.array(z.uuid()).min(1).max(MAX_INVITED_AT_ONCE);
 
+export const RSVPS = ["going", "maybe", "not_going"] as const;
+export type Rsvp = (typeof RSVPS)[number];
+
+export const TASK_TITLE_MAX_LENGTH = 120;
+export const MAX_TASKS = 100;
+export const taskTitleInput = z.string().trim().min(1).max(TASK_TITLE_MAX_LENGTH);
+
 export function readEventForm(data: FormData) {
   return {
     title: data.get("title"),

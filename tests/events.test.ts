@@ -116,7 +116,8 @@ describe("events", () => {
       daysAway: 7,
       canInvite: true,
       celebrants: [{ name: "Bob", isMe: false }],
-      members: [{ name: "Ann", role: "admin", isMe: true }],
+      members: [{ name: "Ann", role: "admin", rsvp: "going", isMe: true }],
+      canAnswer: true,
     });
     expect(await titles(ann)).toEqual(["Party"]);
   });
@@ -131,7 +132,7 @@ describe("events", () => {
     // The reveal.
     await database.db.update(schema.events).set({ stage: "completed" });
     expect(await titles(bob)).toEqual(["Party"]);
-    expect((await lib.getEvent(eve, id, now))?.members).toEqual([{ name: "Ann", role: "admin", isMe: false }]);
+    expect((await lib.getEvent(eve, id, now))?.members).toEqual([{ name: "Ann", role: "admin", rsvp: "going", isMe: false }]);
     expect(await lib.getEvent(zoe, id, now)).toBeNull();
   });
 

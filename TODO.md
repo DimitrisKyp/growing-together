@@ -103,6 +103,7 @@ All rules live in one pure function, `can(user, action, resource)`:
 | Read and send messages in both chats | Yes | Yes | No |
 | See gifts, budget and expenses | Yes | Yes | No |
 | See and upload photos, while the album is open | Yes | Yes | No |
+| Answer whether they're coming; use the checklist, with hidden tasks | Yes | Yes | No |
 | Invite or remove members, manage admins | Yes | No | No |
 | Remove other people's photos and messages | Yes | No | No |
 | Complete, postpone or cancel, before completion | Yes | No | No |
@@ -117,6 +118,8 @@ All rules live in one pure function, `can(user, action, resource)`:
 | Use the main chat | n/a | n/a | Yes | Yes |
 | Use the backstage chat, or see that it has activity | **No** | **No** | **No** | **No** |
 | See and upload photos, while the album is open | **No** | Yes | Yes | Yes |
+| Answer whether they're coming; use the checklist | **No** | No | Yes | Yes |
+| See tasks that are hidden from them | **No** | **No** | **No** | **No** |
 | See gifts, gift budget and surprise costs | **No** | **No** | **No** | **No** |
 | See other expenses | **No** | **No** | **No** | Yes |
 | Use admin actions | No | No | No | Yes |
@@ -233,7 +236,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 3.2 Build the data access layer; block direct database imports elsewhere with a lint rule (`src/lib/events.ts` and the `event-*.ts` files next to it)
 - [x] 3.3 Create an event: ask who it is for (a friend or me), secret or open, date and members. "Me" is always open. The creator becomes admin. Members are chosen with the invitations in 3.6
 - [x] 3.4 Add a database constraint: the birthday person can never be an admin of a secret event
-- [ ] 3.5 Build the event page, RSVP and planning checklist
+- [x] 3.5 Build the event page, RSVP and planning checklist
 - [x] 3.6 Invite friends and friends of friends; show neutral details until they accept
 - [ ] 3.7 Add admin actions: remove members, add or remove admins, postpone, cancel, complete
 - [ ] 3.8 Keep at least one admin until the event is deleted, including when an admin leaves or deletes their account
