@@ -53,6 +53,15 @@ export async function countInvitation(db: Database, secret: string, userId: stri
   return countAttempt(db, hashKey(secret, ["invitation", "address", email]), INVITATION_RULES.toAddress);
 }
 
+// How often one person sends invitations to events, with up to 50 people each time.
+export const countEventInvitation = (db: Database, secret: string, userId: string) =>
+  countAttempt(db, hashKey(secret, ["event-invitation", "sender", userId]), { max: 30, seconds: 24 * HOUR });
+
+// How many messages about them one person gets, from all senders together. The sender isn't told when it is too many:
+// the invitation is still on the other person's home page.
+export const countEventInvitationMessage = (db: Database, secret: string, userId: string) =>
+  countAttempt(db, hashKey(secret, ["event-invitation", "receiver", userId]), { max: 10, seconds: 24 * HOUR });
+
 export const countTestPush = (db: Database, secret: string, userId: string) =>
   countAttempt(db, hashKey(secret, ["test-push", userId]), { max: 10, seconds: HOUR });
 

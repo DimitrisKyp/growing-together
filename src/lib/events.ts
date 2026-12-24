@@ -7,7 +7,7 @@ import { MAX_ACTIVE_EVENTS, type NewEvent } from "./event-rules";
 import { selectFriends } from "./friends";
 import { can, type EventAction, type EventState, type Viewer } from "./permissions";
 
-// The only file that reads the event tables. Every function starts with the id of the person who is asking, from their
+// Reads the event tables, together with event-invitations.ts. Every function starts with the id of the person who is asking, from their
 // session, and nothing leaves here without a yes from can().
 
 type EventRow = typeof events.$inferSelect;
@@ -28,7 +28,7 @@ const stateOf = (event: EventRow, now: Date): EventState => ({
 
 // The event, if this person may do this with it. Null is the only other answer: "you may not" would already tell the
 // celebrant that there is something to find.
-async function findEvent(userId: string, eventId: string, action: EventAction, now: Date) {
+export async function findEvent(userId: string, eventId: string, action: EventAction, now = new Date()) {
   const [row] = await db
     .select({ event: events, role: eventPeople.role, isCelebrant: eventPeople.isCelebrant })
     .from(events)
@@ -57,6 +57,7 @@ export async function getEvent(userId: string, eventId: string, now = new Date()
     stage,
     day: toDay(day),
     daysAway: daysAwayOf(found.event, now),
+    canInvite: stage === "planning" && can(found.viewer, "manageMembers", stateOf(found.event, now)),
     celebrants: people.filter(person => person.isCelebrant).map(({ id, name }) => ({ name, isMe: id === userId })),
     // Without the celebrants of a secret event: they have no role.
     members: people.flatMap(({ id, name, role }) => (role ? [{ name, role, isMe: id === userId }] : [])),

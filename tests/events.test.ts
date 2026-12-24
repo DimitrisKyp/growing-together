@@ -114,6 +114,7 @@ describe("events", () => {
       stage: "planning",
       day: { year: 2026, month: 12, day: 31 },
       daysAway: 7,
+      canInvite: true,
       celebrants: [{ name: "Bob", isMe: false }],
       members: [{ name: "Ann", role: "admin", isMe: true }],
     });
@@ -137,6 +138,7 @@ describe("events", () => {
   it("lets the celebrant of an open event take part from the start, but no other friend", async () => {
     const id = await createdId({ visibility: "open" });
     expect((await lib.getEvent(bob, id, now))?.celebrants).toEqual([{ name: "Bob", isMe: true }]);
+    expect((await lib.getEvent(bob, id, now))?.canInvite).toBe(false);
     expect(await titles(bob)).toEqual(["Party"]);
     expect(await lib.getEvent(eve, id, now)).toBeNull();
     expect(await titles(eve)).toEqual([]);

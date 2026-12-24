@@ -3,7 +3,7 @@ import { boolean, check, date, foreignKey, index, pgTable, primaryKey, text, tim
 import { EVENT_VISIBILITIES, OCCASIONS } from "@/lib/event-rules";
 import { users } from "./auth";
 
-// Only src/lib/events.ts may read these two tables (a lint rule checks it), because it asks can() every time.
+// Only the src/lib/event*.ts files that eslint.config.mjs names may read these tables, because they ask can() every time.
 
 export const events = pgTable(
   "events",
@@ -52,5 +52,32 @@ export const eventPeople = pgTable(
     }).onDelete("cascade"),
     check("event_people_secret_check", sql`not (${table.visibility} = 'secret' and ${table.isCelebrant} and ${table.role} is not null)`),
     check("event_people_reason_check", sql`${table.role} is not null or ${table.isCelebrant}`),
+  ],
+).enableRLS();
+
+// Somebody who was asked to join. They stay an outsider until they accept, which deletes this row and adds one above.
+export const eventInvitations = pgTable(
+  "event_invitations",
+  {
+    // Its own id for the link, so that the event's id stays unknown to whoever hasn't accepted.
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    inviterId: uuid("inviter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // Kept, so that inviting again can't undo a "no".
+    declinedAt: timestamp("declined_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    unique("event_invitations_event_user_unique").on(table.eventId, table.userId),
+    index("event_invitations_user_id_idx").on(table.userId),
+    index("event_invitations_inviter_id_idx").on(table.inviterId),
+    check("event_invitations_not_self_check", sql`${table.userId} <> ${table.inviterId}`),
   ],
 ).enableRLS();

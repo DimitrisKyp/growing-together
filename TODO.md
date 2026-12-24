@@ -130,7 +130,7 @@ A database constraint stops the birthday person from being an admin of a secret 
 
 **Backstage moderation:** a birthday person who is an admin cannot moderate a chat they cannot see. Other admins can. If there are none, members can delete their own messages and report others.
 
-For a secret event, a person with a pending invitation sees only who invited them and a neutral message. For an open event, they also see who it is for and the date. They count as an outsider until they accept.
+For a secret event, a person with a pending invitation sees only who invited them and a neutral message. Notifications are neutral for every event, because the birthday person may see somebody else's phone. For an open event, they also see who it is for and the date. They count as an outsider until they accept.
 
 - Every query goes through a server-only data access layer that calls `can()`. Hiding a button is not a permission check.
 - List queries filter in SQL, so hidden rows never leave the database.
@@ -230,11 +230,11 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 ### Phase 3: Secret events (the core)
 
 - [x] 3.1 Write `can()` and unit-test every cell of the permissions table (`src/lib/permissions.ts`)
-- [x] 3.2 Build the data access layer; block direct database imports elsewhere with a lint rule (`src/lib/events.ts`)
+- [x] 3.2 Build the data access layer; block direct database imports elsewhere with a lint rule (`src/lib/events.ts` and the `event-*.ts` files next to it)
 - [x] 3.3 Create an event: ask who it is for (a friend or me), secret or open, date and members. "Me" is always open. The creator becomes admin. Members are chosen with the invitations in 3.6
 - [x] 3.4 Add a database constraint: the birthday person can never be an admin of a secret event
 - [ ] 3.5 Build the event page, RSVP and planning checklist
-- [ ] 3.6 Invite friends and friends of friends; show neutral details until they accept
+- [x] 3.6 Invite friends and friends of friends; show neutral details until they accept
 - [ ] 3.7 Add admin actions: remove members, add or remove admins, postpone, cancel, complete
 - [ ] 3.8 Keep at least one admin until the event is deleted, including when an admin leaves or deletes their account
 - [ ] 3.9 Build the reveal for secret events: status change, notification, contributor list without amounts, confetti

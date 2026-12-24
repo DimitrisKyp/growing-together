@@ -92,6 +92,13 @@
       "when": 1798120006342,
       "tag": "0012_events",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798120658571,
+      "tag": "0013_event-invitations",
+      "breakpoints": true
     }
   ]
 }

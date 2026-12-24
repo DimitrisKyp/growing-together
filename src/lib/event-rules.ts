@@ -35,6 +35,9 @@ export function eventInput(userId: string, today: Day) {
 }
 export type NewEvent = z.output<ReturnType<typeof eventInput>>;
 
+export const MAX_INVITED_AT_ONCE = 50;
+export const invitedInput = z.array(z.uuid()).min(1).max(MAX_INVITED_AT_ONCE);
+
 export function readEventForm(data: FormData) {
   return {
     title: data.get("title"),

@@ -10,8 +10,8 @@ const NO_DATABASE = {
 };
 const NO_EVENT_TABLES = {
   group: ["@/db/schema", "@/db/schema/events"],
-  importNames: ["events", "eventPeople"],
-  message: "Only src/lib/events.ts reads events, because it asks can() every time.",
+  importNames: ["events", "eventPeople", "eventInvitations"],
+  message: "Use the functions in src/lib/events.ts and its neighbours, which ask can() every time.",
 };
 // The data access layer: the only files that talk to the database.
 const DATA_FILES = [
@@ -35,7 +35,7 @@ const eslintConfig = defineConfig([
   // Later blocks replace the rule of earlier ones, so the files with more rights come last.
   { files: ["src/**/*.{ts,tsx}"], ignores: ["src/i18n/**", "src/db/**"], rules: restrictImports(NO_DATABASE) },
   { files: DATA_FILES, rules: restrictImports(NO_EVENT_TABLES) },
-  { files: ["src/lib/events.ts", "src/lib/auth.ts", "src/lib/rate-limit.ts"], rules: restrictImports() },
+  { files: ["src/lib/events.ts", "src/lib/event-invitations.ts", "src/lib/auth.ts", "src/lib/rate-limit.ts"], rules: restrictImports() },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

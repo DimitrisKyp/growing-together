@@ -66,6 +66,14 @@ async function Event({ params }: { params: Params }) {
             </li>
           ))}
         </ul>
+        {event.canInvite && (
+          <Link
+            href={`/events/${id}/invite`}
+            className="inline-flex min-h-11 items-center self-start rounded-lg bg-accent px-5 font-bold text-on-accent"
+          >
+            {t("invite")}
+          </Link>
+        )}
       </section>
       <p>
         <Link href="/" className="font-bold text-accent underline">
