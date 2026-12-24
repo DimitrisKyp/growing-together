@@ -33,11 +33,14 @@ const envSchema = z
     VAPID_PUBLIC_KEY: vapidKey(87),
     VAPID_PRIVATE_KEY: vapidKey(43),
 
-    // Lets our scheduler, and nobody else, start the reminder job. Without it, the job can't be started.
+    // Lets our scheduler, and nobody else, start the hourly jobs. Without it, they can't be started.
     CRON_SECRET: z
       .string()
       .regex(/^(.{32,})?$/, "must be at least 32 characters (openssl rand -base64 32)")
       .optional(),
+
+    // Who hears about it when an hourly job fails. Without it, problems are only in the server's log.
+    ALERT_EMAIL: z.union([z.literal(""), z.email("must be an email address")]).optional(),
 
     // Growing Together is invite-only: creating an account needs an invitation, unless this is "true".
     ALLOW_OPEN_SIGN_UP: z

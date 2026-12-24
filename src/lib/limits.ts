@@ -8,4 +8,5 @@ export const countInvitation = (userId: string, email: string) => rateLimit.coun
 export const countEventInvitation = (userId: string) => rateLimit.countEventInvitation(db, env.BETTER_AUTH_SECRET, userId);
 export const countEventChange = (userId: string) => rateLimit.countEventChange(db, env.BETTER_AUTH_SECRET, userId);
 export const countEventInvitationMessage = (userId: string) => rateLimit.countEventInvitationMessage(db, env.BETTER_AUTH_SECRET, userId);
+export const countJobAlert = (job: string) => rateLimit.countJobAlert(db, env.BETTER_AUTH_SECRET, job);
 export const countTestPush = (userId: string) => rateLimit.countTestPush(db, env.BETTER_AUTH_SECRET, userId);

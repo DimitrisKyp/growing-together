@@ -20,6 +20,8 @@ export const events = pgTable(
     // The creator's. It decides when that day starts, for everyone in the event.
     timeZone: text("time_zone").notNull(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    // How often the admins were asked what happened, after the day had passed.
+    timesAsked: smallint("times_asked").notNull().default(0),
     // When everything about the event is deleted: 24 hours after it is completed, or when the seventh day after its date is
     // over. Postgres works it out, so it can't be forgotten when an event is postponed. From then on nobody can read the
     // event, even if the job that deletes it is late.

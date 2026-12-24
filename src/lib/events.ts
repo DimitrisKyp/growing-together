@@ -18,7 +18,8 @@ export function toDay(value: string): Day {
   return day;
 }
 
-const daysAwayOf = (event: Pick<EventRow, "day" | "timeZone">, now: Date) => daysBetween(dayIn(event.timeZone, now), toDay(event.day));
+export const daysAwayOf = (event: Pick<EventRow, "day" | "timeZone">, now: Date) =>
+  daysBetween(dayIn(event.timeZone, now), toDay(event.day));
 
 const stateOf = (event: EventRow, now: Date): EventState => ({
   visibility: event.visibility,

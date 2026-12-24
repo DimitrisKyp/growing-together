@@ -26,7 +26,7 @@ const DATA_FILES = [
   "special-dates",
 ].map(name => `src/lib/${name}.ts`);
 
-const EVENT_FILES = ["events", "event-changes", "event-history", "event-invitations", "event-notices", "event-tasks"].map(
+const EVENT_FILES = ["events", "event-changes", "event-history", "event-invitations", "event-job", "event-notices", "event-tasks"].map(
   name => `src/lib/${name}.ts`,
 );
 

@@ -127,18 +127,25 @@ export function leaveEvent(userId: string, eventId: string) {
 }
 
 // `day` has passed eventDay(). The deadline for deleting moves by itself: Postgres works it out from the day.
-export function changeDay(userId: string, eventId: string, day: string) {
-  return change(userId, eventId, "changeStage", async (tx, { event }) => {
-    if (event.day === day) return "same" as const;
-    await tx.update(events).set({ day }).where(eq(events.id, eventId));
-    // Who could come on the old day may not be free on the new one.
-    await tx
-      .update(eventPeople)
-      .set({ rsvp: null })
-      .where(and(eq(eventPeople.eventId, eventId), ne(eventPeople.userId, userId)));
-    await addNotices(tx, event, "postponed", await participants(tx, eventId, userId));
-    return "done" as const;
-  });
+export function changeDay(userId: string, eventId: string, day: string, now = new Date()) {
+  return change(
+    userId,
+    eventId,
+    "changeStage",
+    async (tx, { event }) => {
+      if (event.day === day) return "same" as const;
+      await tx.update(events).set({ day, timesAsked: 0 }).where(eq(events.id, eventId));
+      await tx.delete(eventNotices).where(and(eq(eventNotices.eventId, eventId), eq(eventNotices.kind, "overdue")));
+      // Who could come on the old day may not be free on the new one.
+      await tx
+        .update(eventPeople)
+        .set({ rsvp: null })
+        .where(and(eq(eventPeople.eventId, eventId), ne(eventPeople.userId, userId)));
+      await addNotices(tx, event, "postponed", await participants(tx, eventId, userId));
+      return "done" as const;
+    },
+    now,
+  );
 }
 
 // Hides the event from everyone at once. The hourly job deletes it.

@@ -57,6 +57,9 @@ export async function countInvitation(db: Database, secret: string, userId: stri
 export const countEventInvitation = (db: Database, secret: string, userId: string) =>
   countAttempt(db, hashKey(secret, ["event-invitation", "sender", userId]), { max: 30, seconds: 24 * HOUR });
 
+export const countJobAlert = (db: Database, secret: string, job: string) =>
+  countAttempt(db, hashKey(secret, ["job-alert", job]), { max: 1, seconds: 24 * HOUR });
+
 // Changes that send a notification to somebody, such as a new date.
 export const countEventChange = (db: Database, secret: string, userId: string) =>
   countAttempt(db, hashKey(secret, ["event-change", userId]), { max: 30, seconds: 24 * HOUR });
