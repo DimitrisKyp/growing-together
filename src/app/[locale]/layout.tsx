@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { InlineScript } from "@/components/InlineScript";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { SiteHeader } from "@/components/SiteHeader";
 import { routing } from "@/i18n/routing";
 import { commissioner } from "@/lib/fonts";
@@ -13,6 +14,14 @@ export function generateStaticParams() {
   return routing.locales.map(locale => ({ locale }));
 }
 
+// The bar around the page on phones: the colour of the header, in both themes.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#221a2e" },
+  ],
+};
+
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -21,6 +30,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     title: { default: t("name"), template: `%s | ${t("name")}` },
     description: t("description"),
+    // The name under the icon on an iPhone.
+    appleWebApp: { title: t("name") },
   };
 }
 
@@ -49,6 +60,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {children}
           </main>
         </NextIntlClientProvider>
+        <ServiceWorker />
       </body>
     </html>
   );
