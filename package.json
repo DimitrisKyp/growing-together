@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "test": "node scripts/vitest.mjs run",
     "test:watch": "node scripts/vitest.mjs",
+    "test:e2e": "next build && playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:check": "drizzle-kit check",
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@next/env": "^16.5.3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",

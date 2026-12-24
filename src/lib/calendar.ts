@@ -34,3 +34,18 @@ export function nextOccurrence(when: Yearly, today: Day): { date: Day; daysAway:
   const date = dayNumber(thisYear) >= dayNumber(today) ? thisYear : inYear(when, today.year + 1);
   return { date, daysAway: dayNumber(date) - dayNumber(today) };
 }
+
+export const daysBetween = (from: Day, to: Day) => dayNumber(to) - dayNumber(from);
+
+// "2027-03-01", as date fields and the database write it.
+export function formatIsoDay({ year, month, day }: Day): string {
+  return [String(year).padStart(4, "0"), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
+}
+
+// Null when there is no such day. JavaScript turns 31 April into 1 May, so an impossible day comes back different.
+export function parseDay(value: string): Day | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? { year, month, day } : null;
+}

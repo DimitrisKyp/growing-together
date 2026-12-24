@@ -3,6 +3,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatDay } from "@/lib/format-day";
 import { listUpcoming } from "@/lib/special-dates";
+import { EventNotices } from "./EventNotices";
+import { MyEvents } from "./MyEvents";
 
 const SHOWN = 12;
 
@@ -19,6 +21,10 @@ export async function UpcomingDates({ locale, userId, timeZone }: { locale: Loca
         <p className="mt-2 text-muted">{alone ? t("introAlone") : t("intro")}</p>
       </div>
 
+      <EventNotices locale={locale} userId={userId} />
+      <MyEvents locale={locale} userId={userId} />
+
+      <h2 className="text-xl font-bold">{t("datesTitle")}</h2>
       <ol className="flex flex-col gap-2">
         {all.slice(0, SHOWN).map(date => (
           <li
@@ -47,7 +53,10 @@ export async function UpcomingDates({ locale, userId, timeZone }: { locale: Loca
       </ol>
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/friends" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-bold text-on-accent">
+        <Link href="/events/new" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-bold text-on-accent">
+          {t("plan")}
+        </Link>
+        <Link href="/friends" className="inline-flex min-h-11 items-center rounded-lg border border-control px-5 font-bold">
           {t("invite")}
         </Link>
         <Link href="/dates" className="inline-flex min-h-11 items-center rounded-lg border border-control px-5 font-bold">
@@ -55,6 +64,9 @@ export async function UpcomingDates({ locale, userId, timeZone }: { locale: Loca
         </Link>
         <Link href="/reminders" className="inline-flex min-h-11 items-center rounded-lg border border-control px-5 font-bold">
           {t("reminders")}
+        </Link>
+        <Link href="/history" className="inline-flex min-h-11 items-center rounded-lg border border-control px-5 font-bold">
+          {t("history")}
         </Link>
       </div>
     </div>

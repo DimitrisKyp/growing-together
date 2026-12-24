@@ -1,7 +1,8 @@
 import "server-only";
-import { and, eq, ne, notExists, or } from "drizzle-orm";
+import { and, eq, inArray, ne, notExists, notInArray, or, type SQLWrapper } from "drizzle-orm";
 import { db } from "@/db";
 import { blocks, friendships, invitations, mutedFriends, profiles, users } from "@/db/schema";
+import { endEventInvitations } from "./event-invitations";
 import { leaveEachOthersGroups } from "./groups";
 
 // Every function starts with the id of the person who is asking, from their session.
@@ -20,6 +21,13 @@ const isPair = (a: string, b: string) => and(eq(friendships.userA, pair(a, b).us
 // Not finished on purpose: other queries add to it, or use it as a part.
 export const selectFriends = (userId: string, from: Pick<typeof db, "select"> = db) =>
   from.select({ id: users.id, name: users.name }).from(users).innerJoin(friendships, isFriendOf(userId)).$dynamic();
+
+// To use inside notExists(). It doesn't matter who blocked whom.
+export const blockBetween = (a: string | SQLWrapper, b: string | SQLWrapper) =>
+  db
+    .select()
+    .from(blocks)
+    .where(or(and(eq(blocks.blockerId, a), eq(blocks.blockedId, b)), and(eq(blocks.blockerId, b), eq(blocks.blockedId, a))));
 
 export function listFriends(userId: string) {
   return selectFriends(userId).orderBy(users.name);
@@ -43,15 +51,6 @@ export async function getFriendDetails(userId: string, friendId: string) {
     .where(eq(users.id, friendId));
   if (!friend) return null;
 
-  const blockBetween = db
-    .select()
-    .from(blocks)
-    .where(
-      or(
-        and(eq(blocks.blockerId, userId), eq(blocks.blockedId, users.id)),
-        and(eq(blocks.blockerId, users.id), eq(blocks.blockedId, userId)),
-      ),
-    );
   // Names only: an id would invite questions about people who aren't the viewer's friends.
   const friends = await db
     .select({ name: users.name })
@@ -59,7 +58,7 @@ export async function getFriendDetails(userId: string, friendId: string) {
     .innerJoin(friendships, isFriendOf(friendId))
     // An inner join: whoever hasn't finished onboarding hasn't seen the setting yet, so they stay out.
     .innerJoin(profiles, and(eq(profiles.userId, users.id), eq(profiles.hiddenFromFriendLists, false)))
-    .where(and(ne(users.id, userId), notExists(blockBetween)))
+    .where(and(ne(users.id, userId), notExists(blockBetween(userId, users.id))))
     .orderBy(users.name);
 
   const { name, day, month, year, showYear } = friend;
@@ -68,6 +67,36 @@ export async function getFriendDetails(userId: string, friendId: string) {
     birthday: day !== null && month !== null ? { day, month, year: showYear ? year : null } : null,
     friends: friends.map(person => person.name),
   };
+}
+
+// Friends, and friends of friends, who come with the names of the friends in between (`via`). It leaves out the same
+// people as the list on a friend's page.
+export async function listInvitable(userId: string): Promise<{ id: string; name: string; via: string[] }[]> {
+  const friends = await listFriends(userId);
+  if (friends.length === 0) return [];
+  const friendIds = friends.map(friend => friend.id);
+  const rows = await db
+    .select({ id: users.id, name: users.name, userA: friendships.userA, userB: friendships.userB })
+    .from(friendships)
+    .innerJoin(
+      users,
+      or(
+        and(eq(users.id, friendships.userA), inArray(friendships.userB, friendIds)),
+        and(eq(users.id, friendships.userB), inArray(friendships.userA, friendIds)),
+      ),
+    )
+    .innerJoin(profiles, and(eq(profiles.userId, users.id), eq(profiles.hiddenFromFriendLists, false)))
+    .where(and(notInArray(users.id, [userId, ...friendIds]), notExists(blockBetween(userId, users.id))))
+    .orderBy(users.name);
+
+  const others = new Map<string, { id: string; name: string; via: string[] }>();
+  for (const { id, name, userA, userB } of rows) {
+    const person = others.get(id) ?? { id, name, via: [] };
+    const middle = friends.find(friend => friend.id === (userA === id ? userB : userA));
+    if (middle) person.via.push(middle.name);
+    others.set(id, person);
+  }
+  return [...friends.map(friend => ({ ...friend, via: [] })), ...others.values()];
 }
 
 export function listBlocked(userId: string) {
@@ -108,6 +137,7 @@ export async function blockPerson(userId: string, otherId: string) {
       .where(and(eq(invitations.inviterId, otherId), eq(invitations.email, emailOf(userId))));
     await tx.delete(invitations).where(and(eq(invitations.inviterId, userId), eq(invitations.email, emailOf(otherId))));
     await tx.insert(blocks).values({ blockerId: userId, blockedId: otherId }).onConflictDoNothing();
+    await endEventInvitations(tx, userId, otherId);
     await endFriendship(tx, userId, otherId);
   });
 }

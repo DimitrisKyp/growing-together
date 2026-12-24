@@ -2,10 +2,9 @@ import "server-only";
 import { and, eq, gte, isNotNull, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { mutedFriends, profiles, reminderDeliveries, reminderPreferences, users } from "@/db/schema";
-import { dayIn, hourIn } from "./calendar";
-import { sendEmail } from "./email";
+import { dayIn, formatIsoDay, hourIn } from "./calendar";
 import { env } from "./env";
-import { sendPush } from "./push";
+import { notify } from "./notify";
 import { reminderMessage, type ReminderDate } from "./reminder-message";
 import { DEFAULT_PREFERENCES, FIRST_HOUR, LAST_HOUR } from "./reminder-rules";
 import { listUpcoming } from "./special-dates";
@@ -16,8 +15,6 @@ const CLAIM_MS = 10 * 60 * 1000;
 // Vercel stops the job after 60 seconds (see the route). It stops itself earlier; the next hour does the rest.
 const TIME_BUDGET_MS = 45_000;
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 // True for exactly one caller. It is a single statement: checking first and writing later would let two runs through.
 // The second half takes over a claim that was never finished, up to a few times.
@@ -53,9 +50,7 @@ async function findDue(person: Person, timeZone: string, now: Date): Promise<Rem
 async function deliver(person: Person, dates: ReminderDate[]) {
   const { push, email } = reminderMessage(person.language, dates, env.BETTER_AUTH_URL);
   const { channel } = person.preferences ?? DEFAULT_PREFERENCES;
-  // Without a device that takes notifications, it becomes an email.
-  if (channel === "push" && (await sendPush({ userId: person.id }, push)) > 0) return;
-  await sendEmail({ to: person.email, ...email });
+  await notify({ userId: person.id, email: person.email, channel }, { push, email });
 }
 
 // Sends everybody the reminders of their day. Safe to run at any time and as often as you like.
@@ -70,8 +65,7 @@ export async function sendReminders(now = new Date()) {
   for (const { timeZone } of zones) {
     const hour = hourIn(timeZone, now);
     if (hour < FIRST_HOUR || hour > LAST_HOUR) continue;
-    const today = dayIn(timeZone, now);
-    const day = `${today.year}-${pad(today.month)}-${pad(today.day)}`;
+    const day = formatIsoDay(dayIn(timeZone, now));
 
     const done = db
       .select()

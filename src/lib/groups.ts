@@ -22,6 +22,25 @@ export function listGroups(userId: string) {
     .orderBy(asc(groups.name), asc(groups.createdAt));
 }
 
+// Who is in each of the owner's groups. Empty groups are left out.
+export async function listGroupMembers(userId: string) {
+  const friends = selectFriends(userId).as("friends");
+  const rows = await db
+    .select({ id: groups.id, name: groups.name, memberId: friends.id })
+    .from(groups)
+    .innerJoin(groupMembers, eq(groupMembers.groupId, groups.id))
+    .innerJoin(friends, eq(friends.id, groupMembers.userId))
+    .where(eq(groups.ownerId, userId))
+    .orderBy(asc(groups.name), asc(groups.createdAt));
+  const byId = new Map<string, { name: string; memberIds: string[] }>();
+  for (const { id, name, memberId } of rows) {
+    const group = byId.get(id) ?? { name, memberIds: [] };
+    group.memberIds.push(memberId);
+    byId.set(id, group);
+  }
+  return [...byId.values()];
+}
+
 // The group's name and all of the owner's friends, each marked as in the group or not.
 export async function getGroup(userId: string, groupId: string) {
   const [group] = await db.select({ name: groups.name }).from(groups).where(isMine(userId, groupId));
