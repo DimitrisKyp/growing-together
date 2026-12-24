@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
 import { AuthHeading } from "@/components/AuthHeading";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { signUp } from "@/lib/auth-actions";
@@ -25,6 +26,7 @@ export default async function SignUpPage({ params }: PageProps<"/[locale]/sign-u
   return (
     <>
       <AuthHeading title={t("signUpTitle")} intro={t("signUpIntro")} />
+      <GoogleSignIn locale={locale} />
       <AuthForm
         action={signUp}
         hidden={{ locale }}

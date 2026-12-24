@@ -26,6 +26,8 @@ export const RATE_LIMITS: Record<string, Rule[]> = {
     // Much higher than the rule above: one attacker is stopped there first, and can't lock the owner out.
     { by: "email", max: 100, seconds: HOUR },
   ],
+  // Only starts the trip to Google, which has its own protection against guessing.
+  "/sign-in/social": [{ by: "ip", max: 30, seconds: 10 * MINUTE }],
   "/sign-up/email": EMAIL_RULES,
   "/request-password-reset": EMAIL_RULES,
   "/send-verification-email": EMAIL_RULES,

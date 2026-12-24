@@ -38,6 +38,13 @@ describe("parseEnv", () => {
     expect(parseEnv(resend).EMAIL_TRANSPORT).toBe("resend");
   });
 
+  it("needs both Google values or neither", () => {
+    expect(() => parseEnv({ ...VALID, GOOGLE_CLIENT_ID: "id" })).toThrow(/GOOGLE_CLIENT_SECRET/);
+    expect(() => parseEnv({ ...VALID, GOOGLE_CLIENT_SECRET: "secret" })).toThrow(/GOOGLE_CLIENT_ID/);
+    // As in a copied .env.example.
+    expect(() => parseEnv({ ...VALID, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" })).not.toThrow();
+  });
+
   it("refuses to print emails on Vercel, where the terminal is a shared log", () => {
     expect(() => parseEnv({ ...VALID, VERCEL: "1" })).toThrow(/EMAIL_TRANSPORT/);
   });

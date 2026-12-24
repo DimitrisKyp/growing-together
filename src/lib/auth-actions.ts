@@ -6,6 +6,7 @@ import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { redirect as redirectToAddress } from "next/navigation";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
@@ -126,6 +127,25 @@ export async function signIn(_state: FormState, data: FormData): Promise<FormSta
   // Outside the try: redirect() works by throwing, and the catch above would swallow it.
   redirect({ href: "/", locale });
   return { status: "idle" };
+}
+
+// Sends the browser to Google. Better Auth also sets a short-lived cookie, and accepts Google's answer only in the
+// browser that has it, so nobody can finish their own sign-in in somebody else's browser.
+export async function signInWithGoogle(_state: FormState, data: FormData): Promise<FormState> {
+  const locale = readLocale(data);
+  const t = await getTranslations({ locale, namespace: "Auth" });
+
+  let url: string | undefined;
+  try {
+    ({ url } = await auth.api.signInSocial({
+      body: { provider: "google", callbackURL: `/${locale}`, errorCallbackURL: `/${locale}/sign-in` },
+      headers: await headers(),
+    }));
+  } catch (error) {
+    return { status: "error", message: apiErrorMessage(error, t) };
+  }
+  if (!url) return { status: "error", message: t("errorGeneric") };
+  redirectToAddress(url);
 }
 
 export async function requestPasswordReset(_state: FormState, data: FormData): Promise<FormState> {

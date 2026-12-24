@@ -16,6 +16,10 @@ const envSchema = z
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
 
+    // Google sign-in. Without them the button is hidden and everything else works.
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
+
     // Growing Together is invite-only. Until invitations exist (task 1.6), sign-up is closed unless this is "true".
     ALLOW_OPEN_SIGN_UP: z
       .enum(["true", "false"])
@@ -29,6 +33,10 @@ const envSchema = z
     if (env.EMAIL_TRANSPORT === "resend") {
       if (!env.RESEND_API_KEY) context.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "is required for resend" });
       if (!env.EMAIL_FROM) context.addIssue({ code: "custom", path: ["EMAIL_FROM"], message: "is required for resend" });
+    }
+    if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
+      const missing = env.GOOGLE_CLIENT_ID ? "GOOGLE_CLIENT_SECRET" : "GOOGLE_CLIENT_ID";
+      context.addIssue({ code: "custom", path: [missing], message: "is required for Google sign-in" });
     }
     // Printed emails contain sign-in links, and on Vercel the terminal is a log that other people can read.
     if (env.EMAIL_TRANSPORT === "console" && env.VERCEL) {

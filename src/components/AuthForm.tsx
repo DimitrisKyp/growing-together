@@ -18,15 +18,17 @@ type Props = {
   fields: Field[];
   // Sent with the form but not shown, such as the language or a reset token.
   hidden?: Record<string, string>;
-  submitLabel: string;
+  submitLabel: ReactNode;
   pendingLabel: string;
+  // For a button next to the page's main one.
+  secondary?: boolean;
   // Shown under the success message, such as a link to sign in.
   afterDone?: ReactNode;
 };
 
 // One form for sign-in, sign-up and the password pages. The browser's own checks (required, type="email",
 // minLength) give instant feedback; the Server Action checks everything again, because those can be skipped.
-export function AuthForm({ action, fields, hidden = {}, submitLabel, pendingLabel, afterDone }: Props) {
+export function AuthForm({ action, fields, hidden = {}, submitLabel, pendingLabel, secondary, afterDone }: Props) {
   const [state, formAction, pending] = useActionState(action, IDLE);
   const formRef = useRef<HTMLFormElement>(null);
   const id = useId();
@@ -101,7 +103,13 @@ export function AuthForm({ action, fields, hidden = {}, submitLabel, pendingLabe
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-5 font-bold text-on-accent disabled:opacity-70">
+      <button
+        type="submit"
+        disabled={pending}
+        className={`flex min-h-11 items-center justify-center gap-3 rounded-lg px-5 font-bold disabled:opacity-70 ${
+          secondary ? "border border-control bg-surface text-foreground" : "bg-accent text-on-accent"
+        }`}
+      >
         {pending ? pendingLabel : submitLabel}
       </button>
     </form>

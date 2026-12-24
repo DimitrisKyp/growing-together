@@ -7,6 +7,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { authEmail } from "./auth-emails";
 import {
+  NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   RESET_PASSWORD_LINK_SECONDS,
@@ -17,6 +18,9 @@ import {
 import { sendEmail } from "./email";
 import { env } from "./env";
 import { rateLimitHook } from "./rate-limit";
+
+// Also decides whether the pages show the Google button.
+export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 export const auth = betterAuth({
   appName: "Growing Together",
@@ -43,6 +47,41 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => sendEmail({ to: user.email, ...authEmail("reset", url) }),
   },
+
+  socialProviders: googleEnabled
+    ? {
+        google: {
+          clientId: env.GOOGLE_CLIENT_ID as string,
+          clientSecret: env.GOOGLE_CLIENT_SECRET,
+          // The same rule as the form. Without it, this button would be a way around invite-only.
+          disableSignUp: !env.ALLOW_OPEN_SIGN_UP,
+          // A Google account can have an address that Google never confirmed.
+          requireEmailVerification: true,
+          // We use only the redirect to Google and back.
+          disableIdTokenSignIn: true,
+          // Lets people who share a computer choose their account.
+          prompt: "select_account",
+          mapProfileToUser: profile => ({ name: (profile.name || profile.email.split("@")[0]).slice(0, NAME_MAX_LENGTH) }),
+        },
+      }
+    : {},
+
+  // If the email already has an account, Google opens that same account, but only when the address is confirmed both
+  // by Google and here. Otherwise, someone could sign up with another person's address and wait for them to join it.
+  // That is Better Auth's default as long as google is not in trustedProviders; tests/google-sign-in.test.ts checks it.
+  account: { updateAccountOnSignIn: false },
+
+  // We only need to know who somebody is. Google's tokens would be secrets to protect for no benefit.
+  databaseHooks: {
+    account: {
+      create: {
+        before: async account => ({ data: { ...account, accessToken: null, refreshToken: null, idToken: null } }),
+      },
+    },
+  },
+
+  // Where Google's answer leads when it can't be matched to an attempt, such as one that took too long.
+  onAPIError: { errorURL: `${env.BETTER_AUTH_URL}/sign-in` },
 
   emailVerification: {
     sendOnSignUp: true,

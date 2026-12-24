@@ -197,7 +197,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 ### Phase 1: Accounts and friends
 
 - [x] 1.1 Set up Better Auth: email + password, verification, password reset. Sign-up stays closed unless `ALLOW_OPEN_SIGN_UP=true`, until invitations exist
-- [ ] 1.2 Add Google sign-in and define when accounts may be linked
+- [x] 1.2 Add Google sign-in. It opens an existing account with the same email only if both Google and we have confirmed the address
 - [x] 1.3 Review session security: cookie flags, expiry, revocation, CSRF (`tests/session-security.test.ts`)
 - [x] 1.4 Add rate limits to sign-in, sign-up and password reset, counted in Postgres (`src/lib/rate-limit.ts`)
 - [ ] 1.5 Build onboarding and profile: one picture, name, birthday, language, theme, roast level
