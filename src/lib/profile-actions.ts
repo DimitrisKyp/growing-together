@@ -30,13 +30,14 @@ export async function finishOnboarding(_state: FormState, data: FormData): Promi
   const input = onboardingInput.safeParse(readProfileForm(data));
   if (!input.success) return invalid(input.error, data, locale);
 
-  const { name, birthday, roastLevel } = input.data;
+  const { name, birthday, roastLevel, timeZone } = input.data;
   await saveProfile(user.id, name, {
     birthDay: birthday.day,
     birthMonth: birthday.month,
     birthYear: birthday.year,
     roastLevel,
     language: locale,
+    timeZone,
   });
   return redirect({ href: "/", locale });
 }

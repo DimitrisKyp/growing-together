@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, index, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { SPECIAL_DATE_KINDS } from "@/lib/date-rules";
+import { FEASTS } from "@/lib/easter";
 import { users } from "./auth";
 import { isDayOfYear } from "./checks";
 
@@ -15,8 +16,11 @@ export const specialDates = pgTable(
     kind: text("kind", { enum: SPECIAL_DATE_KINDS }).notNull(),
     // Only for custom dates: "name day" is translated for whoever is reading.
     title: text("title"),
-    day: smallint("day").notNull(),
-    month: smallint("month").notNull(),
+    // Either a day and a month, or a feast that moves with Easter. Its date is worked out when it is needed: a stored one
+    // would be wrong the year after.
+    day: smallint("day"),
+    month: smallint("month"),
+    feast: text("feast", { enum: FEASTS }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   table => [
@@ -25,6 +29,12 @@ export const specialDates = pgTable(
       .on(table.userId)
       .where(sql`${table.kind} = 'name_day'`),
     check("special_dates_day_check", isDayOfYear(table.day, table.month)),
+    // A check with an unknown (null) answer passes, so this one asks about nulls directly.
+    check(
+      "special_dates_when_check",
+      sql`case when ${table.feast} is null then ${table.day} is not null and ${table.month} is not null
+        else ${table.kind} = 'name_day' and ${table.day} is null and ${table.month} is null end`,
+    ),
     check("special_dates_title_check", sql`(${table.kind} = 'custom') = (${table.title} is not null)`),
   ],
 ).enableRLS();

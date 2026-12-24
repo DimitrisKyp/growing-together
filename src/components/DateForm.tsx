@@ -9,12 +9,13 @@ type Props = {
   locale: string;
   months: { value: string; label: string }[];
   kinds: { value: string; label: string }[];
+  feasts: { value: string; label: string }[];
   defaultKind: string;
   titleMaxLength: number;
-  text: Record<"kind" | "title" | "titleHint" | "when" | "day" | "month" | "choose" | "submit" | "pending", string>;
+  text: Record<"kind" | "title" | "titleHint" | "feast" | "feastHint" | "when" | "day" | "month" | "choose" | "submit" | "pending", string>;
 };
 
-export function DateForm({ action, locale, months, kinds, defaultKind, titleMaxLength, text }: Props) {
+export function DateForm({ action, locale, months, kinds, feasts, defaultKind, titleMaxLength, text }: Props) {
   // `attempt` is the fields' key: see ProfileForm.
   const [{ state, attempt }, formAction, pending] = useActionState(
     async (previous: { state: FormState; attempt: number }, data: FormData) => ({
@@ -34,6 +35,7 @@ export function DateForm({ action, locale, months, kinds, defaultKind, titleMaxL
   const error = state.status === "error" ? state : undefined;
   const values = error?.values ?? {};
   const titleError = error?.fieldErrors?.title;
+  const feastError = error?.fieldErrors?.feast;
   const whenError = error?.fieldErrors?.when;
 
   return (
@@ -42,7 +44,7 @@ export function DateForm({ action, locale, months, kinds, defaultKind, titleMaxL
       <div key={attempt} className="flex flex-col gap-5">
         <fieldset>
           <legend className="font-bold">{text.kind}</legend>
-          <div className="mt-1.5 flex flex-wrap gap-x-6">
+          <div className="mt-1.5 flex flex-col">
             {kinds.map(kind => (
               <label key={kind.value} className="flex min-h-11 items-center gap-3">
                 <input
@@ -59,8 +61,8 @@ export function DateForm({ action, locale, months, kinds, defaultKind, titleMaxL
           </div>
         </fieldset>
 
-        {/* CSS shows it when "custom" is chosen, so it also works before JavaScript has loaded. It can't be `required`:
-            the browser would refuse to send the form because of a field nobody sees. The server checks it. */}
+        {/* CSS shows the fields that belong to the chosen kind, so there is no state to keep in step. They can't be
+            `required`: the browser would refuse to send the form because of a field nobody sees. The server checks them. */}
         <div className="hidden flex-col gap-1.5 group-has-[[value=custom]:checked]:flex">
           <label htmlFor={`${id}-title`} className="font-bold">
             {text.title}
@@ -85,7 +87,36 @@ export function DateForm({ action, locale, months, kinds, defaultKind, titleMaxL
           </p>
         </div>
 
-        <fieldset>
+        <div className="hidden flex-col gap-1.5 group-has-[[value=moving]:checked]:flex">
+          <label htmlFor={`${id}-feast`} className="font-bold">
+            {text.feast}
+          </label>
+          <select
+            id={`${id}-feast`}
+            name="feast"
+            defaultValue={values.feast ?? ""}
+            aria-invalid={feastError ? true : undefined}
+            aria-describedby={`${feastError ? `${id}-feast-error ` : ""}${id}-feast-hint`}
+            className={`${CONTROL} w-full`}
+          >
+            <option value="">{text.choose}</option>
+            {feasts.map(feast => (
+              <option key={feast.value} value={feast.value}>
+                {feast.label}
+              </option>
+            ))}
+          </select>
+          {feastError && (
+            <p id={`${id}-feast-error`} className="text-sm font-bold text-danger">
+              {feastError}
+            </p>
+          )}
+          <p id={`${id}-feast-hint`} className="text-sm text-muted">
+            {text.feastHint}
+          </p>
+        </div>
+
+        <fieldset className="group-has-[[value=moving]:checked]:hidden">
           <legend className="font-bold">{text.when}</legend>
           <div className="mt-1.5 grid grid-cols-[1fr_2fr] gap-3">
             <DayMonthFields

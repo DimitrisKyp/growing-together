@@ -12,9 +12,9 @@ export type Profile = Omit<typeof profiles.$inferSelect, "userId" | "createdAt" 
 export const getMyProfile = cache(async (): Promise<Profile | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
-  const { birthDay, birthMonth, birthYear, showBirthYear, hiddenFromFriendLists, language, theme, roastLevel } = profiles;
+  const { birthDay, birthMonth, birthYear, showBirthYear, hiddenFromFriendLists, language, timeZone, theme, roastLevel } = profiles;
   const [profile] = await db
-    .select({ birthDay, birthMonth, birthYear, showBirthYear, hiddenFromFriendLists, language, theme, roastLevel })
+    .select({ birthDay, birthMonth, birthYear, showBirthYear, hiddenFromFriendLists, language, timeZone, theme, roastLevel })
     .from(profiles)
     .where(eq(profiles.userId, user.id));
   return profile ?? null;

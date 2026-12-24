@@ -5,9 +5,10 @@ import { NAME_MAX_LENGTH } from "./auth-rules";
 import { monthOptions } from "./format-day";
 import { ROAST_LEVELS } from "./profile-rules";
 import { THEME_CHOICES } from "./theme";
+import { timeZoneGroups } from "./time-zone";
 
 // The texts and choices ProfileForm needs. Translations stay on the server, so it receives them as props.
-export async function profileFormProps(locale: Locale) {
+export async function profileFormProps(locale: Locale, timeZone: string) {
   const t = await getTranslations({ locale, namespace: "Profile" });
   const theme = await getTranslations({ locale, namespace: "Theme" });
 
@@ -34,6 +35,9 @@ export async function profileFormProps(locale: Locale) {
       hideHint: t("hideHint"),
       language: t("language"),
       languages: routing.locales.map(value => ({ value, label: new Intl.DisplayNames(value, { type: "language" }).of(value) ?? value })),
+      timeZone: t("timeZone"),
+      timeZoneHint: t("timeZoneHint"),
+      timeZones: timeZoneGroups(timeZone),
       theme: t("theme"),
       themeHint: t("themeHint"),
       themes: THEME_CHOICES.map(value => ({ value, label: theme(value) })),

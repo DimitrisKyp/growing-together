@@ -2,15 +2,29 @@ import "server-only";
 import { and, count, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
 import { friendships, profiles, specialDates, users } from "@/db/schema";
-import { dayIn, nextOccurrence, type Day } from "./calendar";
-import { MAX_SPECIAL_DATES, type SpecialDateKind } from "./date-rules";
+import { dayIn, nextOccurrence, type Day, type Yearly } from "./calendar";
+import { MAX_SPECIAL_DATES, type NewDate, type SpecialDateKind } from "./date-rules";
 
-export function listMyDates(userId: string) {
-  const { id, kind, title, day, month } = specialDates;
-  return db.select({ id, kind, title, day, month }).from(specialDates).where(eq(specialDates.userId, userId)).orderBy(month, day);
+// The database allows a feast, or a day and a month. TypeScript can't know that, so this turns a row into one of the two.
+function whenOf({ id, feast, day, month }: Pick<typeof specialDates.$inferSelect, "id" | "feast" | "day" | "month">): Yearly {
+  if (feast) return { feast };
+  if (day === null || month === null) throw new Error(`Special date ${id} has no day`);
+  return { day, month };
 }
 
-type NewDate = { kind: SpecialDateKind; title: string | null; day: number; month: number };
+export async function listMyDates(userId: string, timeZone: string, now = new Date()) {
+  const { id, kind, title, feast, day, month, createdAt } = specialDates;
+  const rows = await db
+    .select({ id, kind, title, feast, day, month })
+    .from(specialDates)
+    .where(eq(specialDates.userId, userId))
+    .orderBy(month, day, createdAt);
+  const today = dayIn(timeZone, now);
+  return rows.map(row => {
+    const when = whenOf(row);
+    return { id: row.id, kind: row.kind, title: row.title, when, next: nextOccurrence(when, today).date };
+  });
+}
 
 export async function addMyDate(userId: string, date: NewDate) {
   const [existing] = await db.select({ total: count() }).from(specialDates).where(eq(specialDates.userId, userId));
@@ -77,7 +91,7 @@ export async function listUpcoming(userId: string, timeZone: string, now = new D
   const byId = new Map(people.map(person => [person.id, person]));
 
   const birthdays = people.map((person): UpcomingDate => {
-    const next = nextOccurrence(person.day, person.month, today);
+    const next = nextOccurrence({ day: person.day, month: person.month }, today);
     const yearVisible = person.showYear || person.id === userId;
     return {
       key: `birthday-${person.id}`,
@@ -97,7 +111,7 @@ export async function listUpcoming(userId: string, timeZone: string, now = new D
         friend: friendOf(person),
         kind: date.kind,
         title: date.title,
-        ...nextOccurrence(date.day, date.month, today),
+        ...nextOccurrence(whenOf(date), today),
         turns: null,
       },
     ];

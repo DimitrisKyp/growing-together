@@ -217,7 +217,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 ### Phase 2: Dates, reminders and groups
 
 - [x] 2.1 Add birthdays, name days and custom dates; build the home screen with upcoming dates
-- [ ] 2.2 Handle 29 February, timezones, and Greek name days that move with Easter (such as St George)
+- [x] 2.2 Handle 29 February, timezones, and Greek name days that move with Easter (such as St George)
 - [ ] 2.3 Create groups and manage their members
 - [ ] 2.4 Make the app installable: manifest, icons, service worker
 - [ ] 2.5 Add push notifications, with instructions for iPhone users to install the app first

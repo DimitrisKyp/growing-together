@@ -4,14 +4,12 @@ import type { Locale } from "@/i18n/routing";
 import { formatDay } from "@/lib/format-day";
 import { listUpcoming } from "@/lib/special-dates";
 
-// Until people can choose their own (task 2.2).
-const TIME_ZONE = "Europe/Athens";
 const SHOWN = 12;
 
 // The home screen of somebody who is signed in.
-export async function UpcomingDates({ locale, userId }: { locale: Locale; userId: string }) {
+export async function UpcomingDates({ locale, userId, timeZone }: { locale: Locale; userId: string; timeZone: string }) {
   const t = await getTranslations({ locale, namespace: "Upcoming" });
-  const all = await listUpcoming(userId, TIME_ZONE);
+  const all = await listUpcoming(userId, timeZone);
   const alone = all.every(date => date.friend === null);
 
   return (

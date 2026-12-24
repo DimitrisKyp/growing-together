@@ -23,6 +23,9 @@ type Props = {
     hideHint: string;
     language: string;
     languages: Option[];
+    timeZone: string;
+    timeZoneHint: string;
+    timeZones: { region: string; zones: Option[] }[];
     theme: string;
     themeHint: string;
     themes: Option[];
@@ -33,6 +36,8 @@ export function ProfileForm({ action, locale, values: saved, text, nameMaxLength
   // `attempt` counts answers from the server; see the key below.
   const [{ state, attempt }, formAction, pending] = useActionState(
     async (previous: { state: FormState; attempt: number }, data: FormData) => {
+      // Onboarding doesn't ask for the time zone: this device knows it.
+      if (!settings) data.set("timeZone", Intl.DateTimeFormat().resolvedOptions().timeZone);
       const next = await action(previous.state, data);
       if (next.status === "done") saveThemeChoice(String(data.get("theme")));
       return { state: next, attempt: previous.attempt + 1 };
@@ -180,6 +185,31 @@ export function ProfileForm({ action, locale, values: saved, text, nameMaxLength
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${id}-time-zone`} className="font-bold">
+                {settings.timeZone}
+              </label>
+              <select
+                id={`${id}-time-zone`}
+                name="timeZone"
+                defaultValue={values.timeZone}
+                aria-describedby={`${id}-time-zone-hint`}
+                className={CONTROL}
+              >
+                {settings.timeZones.map(group => (
+                  <optgroup key={group.region} label={group.region}>
+                    {group.zones.map(zone => (
+                      <option key={zone.value} value={zone.value}>
+                        {zone.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <p id={`${id}-time-zone-hint`} className="text-sm text-muted">
+                {settings.timeZoneHint}
+              </p>
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${id}-theme`} className="font-bold">

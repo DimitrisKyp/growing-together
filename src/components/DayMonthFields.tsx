@@ -7,14 +7,14 @@ type Props = {
   months: { value: string; label: string }[];
   values: { day?: string; month?: string };
   errorId?: string;
-  // Lets the browser fill in a birthday.
+  // Lets the browser fill in a birthday, and stops an empty one from being sent.
   birthday?: boolean;
 };
 
 // Two lists, not a date picker: these dates have no year, and scrolling a calendar back to 1987 is no fun.
 export function DayMonthFields({ names, text, months, values, errorId, birthday }: Props) {
   const shared = {
-    required: true,
+    required: birthday,
     "aria-invalid": errorId ? true : undefined,
     "aria-describedby": errorId,
     className: `${CONTROL} w-full`,

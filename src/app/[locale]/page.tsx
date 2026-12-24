@@ -32,7 +32,7 @@ async function Home({ locale }: { locale: Locale }) {
   return (
     <>
       <ApplyProfileTheme theme={profile.theme} />
-      <UpcomingDates locale={locale} userId={user.id} />
+      <UpcomingDates locale={locale} userId={user.id} timeZone={profile.timeZone} />
     </>
   );
 }

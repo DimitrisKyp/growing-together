@@ -48,7 +48,7 @@ async function MyProfile({ locale }: { locale: Locale }) {
 
   return (
     <ProfileForm
-      {...await profileFormProps(locale)}
+      {...await profileFormProps(locale, profile.timeZone)}
       action={updateProfile}
       values={{
         name: user.name,
@@ -58,6 +58,7 @@ async function MyProfile({ locale }: { locale: Locale }) {
         showBirthYear: profile.showBirthYear ? "on" : "",
         hiddenFromFriendLists: profile.hiddenFromFriendLists ? "on" : "",
         language: profile.language,
+        timeZone: profile.timeZone,
         theme: profile.theme,
         roastLevel: profile.roastLevel,
       }}

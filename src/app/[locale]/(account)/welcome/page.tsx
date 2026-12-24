@@ -11,6 +11,7 @@ import { getMyProfile } from "@/lib/profile";
 import { finishOnboarding } from "@/lib/profile-actions";
 import { profileFormProps } from "@/lib/profile-form-props";
 import { getCurrentUser } from "@/lib/session";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/welcome">): Promise<Metadata> {
   const { locale } = await params;
@@ -41,7 +42,7 @@ async function Onboarding({ locale }: { locale: Locale }) {
   if (!user) return redirect({ href: "/sign-in", locale });
   if (await getMyProfile()) return redirect({ href: "/", locale });
 
-  const props = await profileFormProps(locale);
+  const props = await profileFormProps(locale, DEFAULT_TIME_ZONE);
   const t = await getTranslations({ locale, namespace: "Profile" });
   return (
     <ProfileForm

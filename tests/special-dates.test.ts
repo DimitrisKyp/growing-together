@@ -39,7 +39,7 @@ beforeEach(async () => {
   }
 });
 
-const NAME_DAY = { kind: "name_day", title: null, day: 26, month: 10 } as const;
+const NAME_DAY = { kind: "name_day", title: null, feast: null, day: 26, month: 10 } as const;
 const now = new Date("2026-12-24T10:00:00Z");
 const upcoming = async (user: User) =>
   (await lib.listUpcoming(user.id, "Europe/Athens", now)).map(date => [
@@ -54,7 +54,7 @@ describe("upcoming dates", () => {
     await addProfile(ann, 1, 1);
     await addProfile(bob, 25, 12);
     await addProfile(eve, 26, 12);
-    await lib.addMyDate(bob.id, { kind: "custom", title: "Anniversary", day: 24, month: 12 });
+    await lib.addMyDate(bob.id, { kind: "custom", title: "Anniversary", feast: null, day: 24, month: 12 });
     await lib.addMyDate(eve.id, NAME_DAY);
     expect(await upcoming(ann)).toEqual([
       ["Bob", "Anniversary", 0, null],
@@ -74,6 +74,21 @@ describe("upcoming dates", () => {
     expect((await upcoming(ann))[0]).toEqual(["Bob", "birthday", 1, 40]);
   });
 
+  it("work out a moving name day, for its owner and for friends", async () => {
+    await addProfile(ann, 1, 1);
+    await addProfile(bob, 25, 12);
+    await lib.addMyDate(bob.id, { kind: "name_day", title: null, feast: "george", day: null, month: null });
+    expect(await upcoming(ann)).toContainEqual(["Bob", "name_day", 130, null]);
+    expect((await lib.listMyDates(bob.id, "Europe/Athens", now))[0].next).toEqual({ year: 2027, month: 5, day: 3 });
+  });
+
+  it("start a new day when it starts for the viewer", async () => {
+    await addProfile(ann, 1, 1);
+    const lateEvening = new Date("2026-12-31T22:30:00Z");
+    const daysAway = async (timeZone: string) => (await lib.listUpcoming(ann.id, timeZone, lateEvening))[0].daysAway;
+    expect([await daysAway("Europe/Athens"), await daysAway("Europe/London"), await daysAway("America/New_York")]).toEqual([0, 1, 1]);
+  });
+
   it("disappear with the friendship", async () => {
     await addProfile(ann, 1, 1);
     await addProfile(bob, 25, 12);
@@ -87,27 +102,32 @@ describe("adding and deleting", () => {
     expect(await lib.addMyDate(ann.id, NAME_DAY)).toBe("added");
     expect(await lib.addMyDate(ann.id, NAME_DAY)).toBe("has-name-day");
     expect(await lib.addMyDate(bob.id, NAME_DAY)).toBe("added");
-    const custom = { kind: "custom", title: "Same", day: 1, month: 1 } as const;
+    const custom = { kind: "custom", title: "Same", feast: null, day: 1, month: 1 } as const;
     for (let i = 1; i < MAX_SPECIAL_DATES; i++) expect(await lib.addMyDate(ann.id, custom)).toBe("added");
     expect(await lib.addMyDate(ann.id, custom)).toBe("too-many");
   });
 
   it("deletes only the person's own dates", async () => {
     await lib.addMyDate(ann.id, NAME_DAY);
-    const [{ id }] = await lib.listMyDates(ann.id);
+    const [{ id }] = await lib.listMyDates(ann.id, "Europe/Athens", now);
     await lib.deleteMyDate(bob.id, id);
-    expect(await lib.listMyDates(ann.id)).toHaveLength(1);
+    expect(await lib.listMyDates(ann.id, "Europe/Athens", now)).toHaveLength(1);
     await lib.deleteMyDate(ann.id, id);
-    expect(await lib.listMyDates(ann.id)).toHaveLength(0);
+    expect(await lib.listMyDates(ann.id, "Europe/Athens", now)).toHaveLength(0);
   });
 
   it("is refused by the database when the date or the title makes no sense", async () => {
     for (const wrong of [
       { ...NAME_DAY, day: 31, month: 4 },
       { ...NAME_DAY, title: "Not allowed" },
+      { ...NAME_DAY, day: null },
+      { ...NAME_DAY, day: null, month: null },
+      { ...NAME_DAY, feast: "george" as const },
+      { kind: "custom" as const, title: "Easter lamb", feast: "easter" as const, day: null, month: null },
       { ...NAME_DAY, kind: "custom" as const },
     ]) {
-      await expect(lib.addMyDate(ann.id, wrong)).rejects.toThrow();
+      // Not through addMyDate: its types already refuse most of these.
+      await expect(database.db.insert(schema.specialDates).values({ userId: ann.id, ...wrong })).rejects.toThrow();
     }
   });
 });

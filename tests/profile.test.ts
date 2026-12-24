@@ -33,7 +33,16 @@ describe("isRealBirthday", () => {
 });
 
 describe("the form", () => {
-  const VALID = { name: " Ann ", birthDay: "7", birthMonth: "3", birthYear: "", language: "el", theme: "midnight", roastLevel: "spicy" };
+  const VALID = {
+    name: " Ann ",
+    birthDay: "7",
+    birthMonth: "3",
+    birthYear: "",
+    language: "el",
+    timeZone: "Asia/Tokyo",
+    theme: "midnight",
+    roastLevel: "spicy",
+  };
   const read = (changes: Record<string, string> = {}) => {
     const data = new FormData();
     for (const [name, value] of Object.entries({ ...VALID, ...changes })) data.set(name, value);
@@ -50,6 +59,7 @@ describe("the form", () => {
       showBirthYear: false,
       hiddenFromFriendLists: false,
       language: "el",
+      timeZone: "Asia/Tokyo",
       theme: "midnight",
       roastLevel: "spicy",
     });
@@ -65,6 +75,7 @@ describe("the form", () => {
     ["roastLevel", { roastLevel: "nuclear" }],
     ["theme", { theme: "<script>" }],
     ["language", { language: "xx" }],
+    ["timeZone", { timeZone: "Mars/Olympus" }],
   ])("rejects a wrong %s: %o", (field, changes) => {
     expect(wrongFields(changes)).toEqual([field]);
   });
@@ -72,7 +83,11 @@ describe("the form", () => {
   it("needs only the essentials for onboarding", () => {
     const data = new FormData();
     for (const name of ["name", "birthDay", "birthMonth", "birthYear", "roastLevel"] as const) data.set(name, VALID[name]);
-    expect(onboardingInput.safeParse(readProfileForm(data)).success).toBe(true);
+    expect(onboardingInput.parse(readProfileForm(data)).timeZone).toBe("Europe/Athens");
+    data.set("timeZone", "Mars/Olympus");
+    expect(onboardingInput.parse(readProfileForm(data)).timeZone).toBe("Europe/Athens");
+    data.set("timeZone", "America/New_York");
+    expect(onboardingInput.parse(readProfileForm(data)).timeZone).toBe("America/New_York");
   });
 });
 
@@ -95,7 +110,7 @@ describe("saving", () => {
     const [ann, bob] = [await addUser("ann@example.com"), await addUser("bob@example.com")];
     await saveProfile(ann.id, "Ann", ESSENTIALS);
     await saveProfile(bob.id, "Bob", ESSENTIALS);
-    await saveProfile(ann.id, "Anna", { ...ESSENTIALS, birthYear: null, showBirthYear: true, theme: "midnight" });
+    await saveProfile(ann.id, "Anna", { ...ESSENTIALS, birthYear: null, showBirthYear: true, timeZone: "Asia/Tokyo", theme: "midnight" });
 
     test.user = ann;
     expect(await getMyProfile()).toEqual({
@@ -103,10 +118,17 @@ describe("saving", () => {
       birthYear: null,
       showBirthYear: true,
       hiddenFromFriendLists: false,
+      timeZone: "Asia/Tokyo",
       theme: "midnight",
     });
     test.user = bob;
-    expect(await getMyProfile()).toEqual({ ...ESSENTIALS, showBirthYear: false, hiddenFromFriendLists: false, theme: "system" });
+    expect(await getMyProfile()).toEqual({
+      ...ESSENTIALS,
+      showBirthYear: false,
+      hiddenFromFriendLists: false,
+      timeZone: "Europe/Athens",
+      theme: "system",
+    });
     test.user = null;
     expect(await getMyProfile()).toBeNull();
     const names = (await database.db.select().from(schema.users)).map(user => user.name).sort();

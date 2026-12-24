@@ -2,6 +2,7 @@ import { boolean, check, pgTable, smallint, text, timestamp, uuid } from "drizzl
 import { routing } from "@/i18n/routing";
 import { ROAST_LEVELS } from "@/lib/profile-rules";
 import { THEME_CHOICES } from "@/lib/theme";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 import { users } from "./auth";
 import { isDayOfYear } from "./checks";
 
@@ -22,6 +23,8 @@ export const profiles = pgTable(
     hiddenFromFriendLists: boolean("hidden_from_friend_lists").notNull().default(false),
     // For emails and reminders, which are written when nobody has a page open. Pages use the address (/en, /el).
     language: text("language", { enum: routing.locales }).notNull(),
+    // Decides which day "today" is for this person.
+    timeZone: text("time_zone").notNull().default(DEFAULT_TIME_ZONE),
     // For devices where no theme was chosen yet. Each device can still have its own.
     theme: text("theme", { enum: THEME_CHOICES }).notNull().default("system"),
     roastLevel: text("roast_level", { enum: ROAST_LEVELS }).notNull(),

@@ -12,6 +12,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { addDateAction, deleteDateAction } from "@/lib/date-actions";
 import { DATE_TITLE_MAX_LENGTH } from "@/lib/date-rules";
 import { formatDay, monthOptions } from "@/lib/format-day";
+import { FEASTS } from "@/lib/easter";
 import { getMyProfile } from "@/lib/profile";
 import { getCurrentUser } from "@/lib/session";
 import { listMyDates } from "@/lib/special-dates";
@@ -47,7 +48,7 @@ async function MyDates({ locale, searchParams }: { locale: Locale; searchParams:
 
   const { notice } = await searchParams;
   const t = await getTranslations({ locale, namespace: "Dates" });
-  const dates = await listMyDates(user.id);
+  const dates = await listMyDates(user.id, profile.timeZone);
   const nameOf = (date: (typeof dates)[number]) => date.title ?? t("nameDay");
   const hasNameDay = dates.some(date => date.kind === "name_day");
 
@@ -70,7 +71,11 @@ async function MyDates({ locale, searchParams }: { locale: Locale; searchParams:
           <li key={date.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3">
             <span className="min-w-0 wrap-anywhere">
               <span className="font-bold">{nameOf(date)}</span>
-              <span className="block text-sm text-muted">{formatDay(locale, { day: date.day, month: date.month })}</span>
+              <span className="block text-sm text-muted">
+                {"feast" in date.when
+                  ? t("movesNext", { feast: t(`feasts.${date.when.feast}`), date: formatDay(locale, date.next, true) })
+                  : formatDay(locale, date.when)}
+              </span>
             </span>
             <ActionButton action={deleteDateAction} hidden={{ locale, id: date.id }} label={t("deleteLabel", { title: nameOf(date) })}>
               {t("delete")}
@@ -86,13 +91,24 @@ async function MyDates({ locale, searchParams }: { locale: Locale; searchParams:
           locale={locale}
           months={monthOptions(locale)}
           // One name day each, so it is no longer offered once it is there.
-          kinds={[...(hasNameDay ? [] : [{ value: "name_day", label: t("nameDay") }]), { value: "custom", label: t("custom") }]}
+          kinds={[
+            ...(hasNameDay
+              ? []
+              : [
+                  { value: "name_day", label: t("nameDay") },
+                  { value: "moving", label: t("movingNameDay") },
+                ]),
+            { value: "custom", label: t("custom") },
+          ]}
+          feasts={FEASTS.map(value => ({ value, label: t(`feasts.${value}`) }))}
           defaultKind={hasNameDay ? "custom" : "name_day"}
           titleMaxLength={DATE_TITLE_MAX_LENGTH}
           text={{
             kind: t("kind"),
             title: t("name"),
             titleHint: t("nameHint"),
+            feast: t("feast"),
+            feastHint: t("feastHint"),
             when: t("when"),
             day: t("day"),
             month: t("month"),

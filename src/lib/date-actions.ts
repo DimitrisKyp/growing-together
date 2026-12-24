@@ -15,7 +15,7 @@ export async function addDateAction(_state: FormState, data: FormData): Promise<
   const user = await requireUser(locale);
   if (!(await getMyProfile())) return redirect({ href: "/welcome", locale });
   const t = await getTranslations({ locale, namespace: "Dates" });
-  const values = Object.fromEntries(["kind", "title", "day", "month"].map(name => [name, String(data.get(name) ?? "")]));
+  const values = Object.fromEntries(["kind", "title", "feast", "day", "month"].map(name => [name, String(data.get(name) ?? "")]));
 
   const input = specialDateInput.safeParse(readDateForm(data));
   if (!input.success) {
@@ -25,14 +25,14 @@ export async function addDateAction(_state: FormState, data: FormData): Promise<
       message: wrong.has("kind") ? t("errorGeneric") : undefined,
       fieldErrors: {
         ...(wrong.has("title") && { title: t("errorTitle", { max: DATE_TITLE_MAX_LENGTH }) }),
+        ...(wrong.has("feast") && { feast: t("errorFeast") }),
         ...(wrong.has("when") && { when: t("errorWhen") }),
       },
       values,
     };
   }
 
-  const { kind, title, when } = input.data;
-  const result = await addMyDate(user.id, { kind, title, ...when });
+  const result = await addMyDate(user.id, input.data);
   if (result === "too-many") return { status: "error", message: t("errorTooMany", { max: MAX_SPECIAL_DATES }), values };
   if (result === "has-name-day") return { status: "error", message: t("errorHasNameDay"), values };
   refresh();

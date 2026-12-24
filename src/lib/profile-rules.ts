@@ -3,6 +3,7 @@ import { z } from "zod";
 import { routing } from "@/i18n/routing";
 import { NAME_MAX_LENGTH } from "./auth-rules";
 import { THEME_CHOICES } from "./theme";
+import { DEFAULT_TIME_ZONE, isTimeZone } from "./time-zone";
 
 // How much the app may tease this person.
 export const ROAST_LEVELS = ["off", "mild", "spicy"] as const;
@@ -32,12 +33,16 @@ const birthday = z
 
 const essentials = { name: z.string().trim().min(1).max(NAME_MAX_LENGTH), birthday, roastLevel: z.enum(ROAST_LEVELS) };
 
-export const onboardingInput = z.object(essentials);
+const timeZone = z.string().max(64).refine(isTimeZone);
+
+// Onboarding takes the time zone from the browser. Nobody chose it, so a strange one is no reason to stop them.
+export const onboardingInput = z.object({ ...essentials, timeZone: timeZone.catch(DEFAULT_TIME_ZONE) });
 export const profileInput = z.object({
   ...essentials,
   showBirthYear: z.boolean(),
   hiddenFromFriendLists: z.boolean(),
   language: z.enum(routing.locales),
+  timeZone,
   theme: z.enum(THEME_CHOICES),
 });
 
@@ -49,6 +54,7 @@ export function readProfileForm(data: FormData) {
     showBirthYear: data.get("showBirthYear") === "on",
     hiddenFromFriendLists: data.get("hiddenFromFriendLists") === "on",
     language: data.get("language"),
+    timeZone: data.get("timeZone"),
     theme: data.get("theme"),
     roastLevel: data.get("roastLevel"),
   };
