@@ -9,6 +9,7 @@ import { authEmail } from "./auth-emails";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, RESET_PASSWORD_LINK_SECONDS, VERIFY_EMAIL_LINK_SECONDS } from "./auth-rules";
 import { sendEmail } from "./email";
 import { env } from "./env";
+import { rateLimitHook } from "./rate-limit";
 
 export const auth = betterAuth({
   appName: "Growing Together",
@@ -40,6 +41,9 @@ export const auth = betterAuth({
     expiresIn: VERIFY_EMAIL_LINK_SECONDS,
     sendVerificationEmail: async ({ user, url }) => sendEmail({ to: user.email, ...authEmail("verify", url) }),
   },
+
+  // Better Auth's own limiter also runs, but counts in memory and only for requests to /api/auth.
+  hooks: { before: rateLimitHook(db, env.BETTER_AUTH_SECRET) },
 
   advanced: {
     database: { generateId: "uuid" },

@@ -8,6 +8,13 @@
       "when": 1798032736144,
       "tag": "0000_auth_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798110209065,
+      "tag": "0001_rate_limits",
+      "breakpoints": true
     }
   ]
 }

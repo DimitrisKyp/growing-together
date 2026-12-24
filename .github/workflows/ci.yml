@@ -17,10 +17,26 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # Only for tests, which wipe it. The same version as the local database.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: growing_together_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d growing_together_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       NEXT_TELEMETRY_DISABLED: 1
       # Placeholders: the build never connects to a database, signs a session or sends an email.
       DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+      TEST_DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/growing_together_test
       BETTER_AUTH_SECRET: ci-placeholder-not-a-real-secret-0000
       BETTER_AUTH_URL: http://localhost:3000
       EMAIL_TRANSPORT: console

@@ -13,8 +13,7 @@ import { auth } from "./auth";
 import { NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./auth-rules";
 import type { FormState } from "./form-state";
 
-// Rate limiting: Better Auth's own limiter guards only its /api/auth routes, not these direct calls.
-// Task 1.4 adds limits here.
+// Rate limits are in a Better Auth hook (rate-limit.ts), which also covers requests that skip these actions.
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
 const password = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH);
@@ -47,14 +46,24 @@ function fieldErrors(error: z.ZodError, t: Translate): Record<string, string> {
   return Object.fromEntries(error.issues.map(issue => String(issue.path[0])).map(key => [key, messages[key] ?? t("errorGeneric")]));
 }
 
+// Such as 42P01 (a table is missing: run the migrations), 28P01 (wrong password) or ECONNREFUSED.
+function databaseErrorCode(error: unknown): string {
+  const cause = error instanceof Error ? (error.cause as { code?: unknown } | undefined) : undefined;
+  return typeof cause?.code === "string" ? cause.code : "no code";
+}
+
 // Turns Better Auth's error codes into our texts. Anything unexpected becomes a general message: the
 // details stay in the server log, where they can't tell a visitor which addresses have accounts.
 function apiErrorMessage(error: unknown, t: Translate): string {
   if (!(error instanceof APIError)) {
-    console.error("Auth action failed", error instanceof Error ? error.name : typeof error);
+    // Only the name and code: the message of a failed query contains what the visitor typed.
+    console.error("Auth action failed", error instanceof Error ? error.name : typeof error, databaseErrorCode(error));
     return t("errorGeneric");
   }
-  if (error.statusCode === 429) return t("errorTooMany");
+  if (error.statusCode === 429) {
+    const seconds = Number((error.body as { retryAfter?: number } | undefined)?.retryAfter ?? 60);
+    return t("errorTooMany", { minutes: Math.ceil(seconds / 60) });
+  }
 
   switch ((error.body as { code?: string } | undefined)?.code) {
     case "INVALID_EMAIL_OR_PASSWORD":

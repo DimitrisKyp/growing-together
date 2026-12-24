@@ -72,7 +72,7 @@
     "errorWrongCredentials": "Wrong email or password.",
     "errorNotVerified": "Confirm your email first. We've just sent you a fresh link.",
     "errorSignUpClosed": "Growing Together is invite-only for now. Ask a friend for an invitation.",
-    "errorTooMany": "Too many attempts. Wait a minute and try again.",
+    "errorTooMany": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "errorGeneric": "Something went wrong on our side. Please try again."
   },
   "Email": {

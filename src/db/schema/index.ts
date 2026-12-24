@@ -1,3 +1,4 @@
 // Every table is exported from here; drizzle-kit reads this file to write migrations.
 // Enable RLS on every table with .enableRLS(): with no policies, Supabase's public Data API can't read it.
 export * from "./auth";
+export * from "./rate-limits";

@@ -19,6 +19,12 @@ Then apply migrations with `npm run db:migrate`. Emails (sign-up links, password
 
 Open http://localhost:3000. It sends you to `/en` or `/el`.
 
+`npm test` needs the local database running too: some tests use, and wipe, a separate test database.
+
+## Release a database change
+
+Merging to `main` deploys the code but does not change the database. When adding tables or columns, run `npm run db:migrate:production` **before** merging. When removing or renaming them, first deploy code that no longer uses the old ones.
+
 ## Commands
 
 | Command | What it does |
