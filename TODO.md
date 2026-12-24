@@ -228,7 +228,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 
 ### Phase 3: Secret events (the core)
 
-- [ ] 3.1 Write `can()` and unit-test every cell of the permissions table
+- [x] 3.1 Write `can()` and unit-test every cell of the permissions table (`src/lib/permissions.ts`)
 - [ ] 3.2 Build the data access layer; block direct database imports elsewhere with a lint rule
 - [ ] 3.3 Create an event: ask who it is for (a friend or me), secret or open, date and members. "Me" is always open. The creator becomes admin
 - [ ] 3.4 Add a database constraint: the birthday person can never be an admin of a secret event
