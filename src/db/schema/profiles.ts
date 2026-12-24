@@ -18,6 +18,8 @@ export const profiles = pgTable(
     birthMonth: smallint("birth_month").notNull(),
     birthYear: smallint("birth_year"),
     showBirthYear: boolean("show_birth_year").notNull().default(false),
+    // Leaves this person out when a friend's friends look at that friend's list.
+    hiddenFromFriendLists: boolean("hidden_from_friend_lists").notNull().default(false),
     // For emails and reminders, which are written when nobody has a page open. Pages use the address (/en, /el).
     language: text("language", { enum: routing.locales }).notNull(),
     // For devices where no theme was chosen yet. Each device can still have its own.

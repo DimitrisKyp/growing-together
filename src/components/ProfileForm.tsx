@@ -16,7 +16,16 @@ type Props = {
   months: Option[];
   roastLevels: Option[];
   // Only on the profile page: onboarding asks for as little as possible.
-  settings?: { showBirthYear: string; language: string; languages: Option[]; theme: string; themeHint: string; themes: Option[] };
+  settings?: {
+    showBirthYear: string;
+    hide: string;
+    hideHint: string;
+    language: string;
+    languages: Option[];
+    theme: string;
+    themeHint: string;
+    themes: Option[];
+  };
 };
 
 const CONTROL = "min-h-11 rounded-lg border border-control bg-surface px-3 text-foreground aria-invalid:border-danger";
@@ -160,6 +169,21 @@ export function ProfileForm({ action, locale, values: saved, text, nameMaxLength
 
         {settings && (
           <>
+            <div>
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="hiddenFromFriendLists"
+                  defaultChecked={values.hiddenFromFriendLists === "on"}
+                  aria-describedby={`${id}-hide-hint`}
+                  className="size-5 shrink-0 accent-accent"
+                />
+                <span className="font-bold">{settings.hide}</span>
+              </label>
+              <p id={`${id}-hide-hint`} className="text-sm text-muted">
+                {settings.hideHint}
+              </p>
+            </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${id}-language`} className="font-bold">
                 {settings.language}

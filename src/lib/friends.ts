@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, ne, notExists, or } from "drizzle-orm";
 import { db } from "@/db";
-import { blocks, friendships, invitations, users } from "@/db/schema";
+import { blocks, friendships, invitations, profiles, users } from "@/db/schema";
 
 // Every function starts with the id of the person who is asking, from their session.
 
@@ -18,6 +18,51 @@ const isPair = (a: string, b: string) => and(eq(friendships.userA, pair(a, b).us
 
 export function listFriends(userId: string) {
   return db.select({ id: users.id, name: users.name }).from(users).innerJoin(friendships, isFriendOf(userId)).orderBy(users.name);
+}
+
+// What a friend may see: their name, birthday, and who their friends are. Null if the two aren't friends.
+// It checks that itself, so no page can forget to. Everything hidden is left out here and never reaches the page.
+export async function getFriendDetails(userId: string, friendId: string) {
+  const [friend] = await db
+    .select({
+      name: users.name,
+      day: profiles.birthDay,
+      month: profiles.birthMonth,
+      year: profiles.birthYear,
+      showYear: profiles.showBirthYear,
+    })
+    .from(users)
+    .innerJoin(friendships, isFriendOf(userId))
+    // They may have accepted an invitation without finishing onboarding.
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .where(eq(users.id, friendId));
+  if (!friend) return null;
+
+  const blockBetween = db
+    .select()
+    .from(blocks)
+    .where(
+      or(
+        and(eq(blocks.blockerId, userId), eq(blocks.blockedId, users.id)),
+        and(eq(blocks.blockerId, users.id), eq(blocks.blockedId, userId)),
+      ),
+    );
+  // Names only: an id would invite questions about people who aren't the viewer's friends.
+  const friends = await db
+    .select({ name: users.name })
+    .from(users)
+    .innerJoin(friendships, isFriendOf(friendId))
+    // An inner join: whoever hasn't finished onboarding hasn't seen the setting yet, so they stay out.
+    .innerJoin(profiles, and(eq(profiles.userId, users.id), eq(profiles.hiddenFromFriendLists, false)))
+    .where(and(ne(users.id, userId), notExists(blockBetween)))
+    .orderBy(users.name);
+
+  const { name, day, month, year, showYear } = friend;
+  return {
+    name,
+    birthday: day !== null && month !== null ? { day, month, year: showYear ? year : null } : null,
+    friends: friends.map(person => person.name),
+  };
 }
 
 export function listBlocked(userId: string) {

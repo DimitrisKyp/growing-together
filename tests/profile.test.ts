@@ -48,6 +48,7 @@ describe("the form", () => {
       name: "Ann",
       birthday: { day: 7, month: 3, year: null },
       showBirthYear: false,
+      hiddenFromFriendLists: false,
       language: "el",
       theme: "midnight",
       roastLevel: "spicy",
@@ -97,9 +98,15 @@ describe("saving", () => {
     await saveProfile(ann.id, "Anna", { ...ESSENTIALS, birthYear: null, showBirthYear: true, theme: "midnight" });
 
     test.user = ann;
-    expect(await getMyProfile()).toEqual({ ...ESSENTIALS, birthYear: null, showBirthYear: true, theme: "midnight" });
+    expect(await getMyProfile()).toEqual({
+      ...ESSENTIALS,
+      birthYear: null,
+      showBirthYear: true,
+      hiddenFromFriendLists: false,
+      theme: "midnight",
+    });
     test.user = bob;
-    expect(await getMyProfile()).toEqual({ ...ESSENTIALS, showBirthYear: false, theme: "system" });
+    expect(await getMyProfile()).toEqual({ ...ESSENTIALS, showBirthYear: false, hiddenFromFriendLists: false, theme: "system" });
     test.user = null;
     expect(await getMyProfile()).toBeNull();
     const names = (await database.db.select().from(schema.users)).map(user => user.name).sort();

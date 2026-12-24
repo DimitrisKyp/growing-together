@@ -51,6 +51,7 @@ async function MyProfile({ locale }: { locale: Locale }) {
         birthMonth: String(profile.birthMonth),
         birthYear: String(profile.birthYear ?? ""),
         showBirthYear: profile.showBirthYear ? "on" : "",
+        hiddenFromFriendLists: profile.hiddenFromFriendLists ? "on" : "",
         language: profile.language,
         theme: profile.theme,
         roastLevel: profile.roastLevel,

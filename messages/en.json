@@ -56,6 +56,8 @@
       "mild": "Gentle jokes, like a good friend.",
       "spicy": "Like a good friend after midnight."
     },
+    "hide": "Hide me from my friends' lists",
+    "hideHint": "Your friends can see each other's friends. Tick this, and only your own friends will know you're here.",
     "language": "Language for emails and reminders",
     "theme": "Theme",
     "themeHint": "Used on this device now, and on new devices when you sign in.",
@@ -107,6 +109,16 @@
       "tooMany": "That's enough invitations for now. Try again tomorrow.",
       "gone": "That's no longer there. Here is the current list."
     }
+  },
+  "Friend": {
+    "title": "Your friend",
+    "birthday": "Gets older on {date}.",
+    "noBirthday": "Hasn't told us their birthday yet. Suspicious.",
+    "friendsTitle": "Their friends",
+    "noFriends": "Nobody to show. Either they're picky, or their friends like privacy.",
+    "hint": "Your friends can see your list in the same way.",
+    "hintLink": "Hide yourself from lists",
+    "back": "Back to your friends"
   },
   "Invitation": {
     "title": "Invitation",

@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { AuthForm } from "@/components/AuthForm";
 import { AuthHeading } from "@/components/AuthHeading";
 import { FocusedNotice } from "@/components/FocusedNotice";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { blockAction, cancelInvitationAction, removeFriendAction, resendInvitationAction, unblockAction } from "@/lib/friend-actions";
 import { isFriendNotice } from "@/lib/friend-notices";
@@ -60,7 +60,9 @@ async function Friends({ locale, searchParams }: { locale: Locale; searchParams:
         <ul className="flex flex-col gap-2">
           {friends.map(friend => (
             <li key={friend.id} className="rounded-lg border border-border bg-surface p-3">
-              <span className="font-bold wrap-anywhere">{friend.name}</span>
+              <Link href={`/friends/${friend.id}`} className="flex min-h-11 items-center font-bold wrap-anywhere text-accent underline">
+                {friend.name}
+              </Link>
               {/* Closed at first, so nobody loses a friend with one wrong tap. */}
               <details className="mt-1">
                 <summary aria-label={t("manageLabel", { name: friend.name })} className="min-h-6 cursor-pointer text-sm text-muted">

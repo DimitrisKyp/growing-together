@@ -204,7 +204,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [ ] 1.5b Add the profile picture: Supabase Storage, private bucket
 - [x] 1.6 Email invitations: random token stored as a hash, single use, expires in 7 days, limited per sender and per address. Accepting one makes the two people friends, and is the only way to get an account while sign-up is closed
 - [x] 1.7 Decline, cancel and resend invitations; remove or block a friend. The other person is never told
-- [ ] 1.8 Show friend lists to direct friends, with the option to hide yourself
+- [x] 1.8 Show friend lists to direct friends, with the option to hide yourself
 - [x] 1.9 **Resend setup**, needed before inviting anyone: until then `onboarding@resend.dev` only delivers to the Resend account's own address
   - Create a separate Resend account for Growing Together, so its email allowance and sender reputation stay apart from other projects
   - Buy a domain and verify it in Resend (SPF and DKIM records)

@@ -36,6 +36,7 @@ export const onboardingInput = z.object(essentials);
 export const profileInput = z.object({
   ...essentials,
   showBirthYear: z.boolean(),
+  hiddenFromFriendLists: z.boolean(),
   language: z.enum(routing.locales),
   theme: z.enum(THEME_CHOICES),
 });
@@ -46,6 +47,7 @@ export function readProfileForm(data: FormData) {
     name: data.get("name"),
     birthday: { day: data.get("birthDay"), month: data.get("birthMonth"), year: data.get("birthYear") },
     showBirthYear: data.get("showBirthYear") === "on",
+    hiddenFromFriendLists: data.get("hiddenFromFriendLists") === "on",
     language: data.get("language"),
     theme: data.get("theme"),
     roastLevel: data.get("roastLevel"),

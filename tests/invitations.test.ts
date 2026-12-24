@@ -217,6 +217,64 @@ describe("removing and blocking", () => {
   });
 });
 
+describe("a friend's page", () => {
+  const addProfile = (user: User, changes: Partial<typeof schema.profiles.$inferInsert> = {}) =>
+    database.db.insert(schema.profiles).values({
+      userId: user.id,
+      birthDay: 29,
+      birthMonth: 2,
+      birthYear: 1992,
+      language: "en",
+      roastLevel: "mild",
+      ...changes,
+    });
+  // Bob is in the middle: Ann and Eve are his friends, not each other's.
+  beforeEach(async () => {
+    await befriend(ann, bob);
+    await befriend(eve, bob);
+  });
+
+  it("shows the birthday, and the year only if they allow it", async () => {
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.birthday).toBeNull();
+    await addProfile(bob);
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.birthday).toEqual({ day: 29, month: 2, year: null });
+    await database.db.update(schema.profiles).set({ showBirthYear: true });
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.birthday).toEqual({ day: 29, month: 2, year: 1992 });
+  });
+
+  it("lists their other friends by name, without the viewer", async () => {
+    await addProfile(ann);
+    await addProfile(eve);
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.friends).toEqual(["Eve"]);
+    expect((await lib.getFriendDetails(eve.id, bob.id))?.friends).toEqual(["Ann"]);
+  });
+
+  it("is closed to strangers, friends of friends, and former friends", async () => {
+    await addProfile(eve);
+    expect(await lib.getFriendDetails(ann.id, eve.id)).toBeNull();
+    expect(await lib.getFriendDetails(ann.id, ann.id)).toBeNull();
+    expect(await lib.getFriendDetails(ann.id, "00000000-0000-4000-8000-000000000000")).toBeNull();
+    await lib.removeFriend(bob.id, ann.id);
+    expect(await lib.getFriendDetails(ann.id, bob.id)).toBeNull();
+  });
+
+  it("leaves out people who hide or haven't finished onboarding", async () => {
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.friends).toEqual([]);
+    await addProfile(eve, { hiddenFromFriendLists: true });
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.friends).toEqual([]);
+    // Hiding is about other people's lists: Bob himself still sees Eve.
+    expect(await friendsOf(bob)).toEqual(["Ann", "Eve"]);
+  });
+
+  it("hides blocked people from each other, in both directions", async () => {
+    await addProfile(ann);
+    await addProfile(eve);
+    await lib.blockPerson(ann.id, eve.id);
+    expect((await lib.getFriendDetails(ann.id, bob.id))?.friends).toEqual([]);
+    expect((await lib.getFriendDetails(eve.id, bob.id))?.friends).toEqual([]);
+  });
+});
+
 describe("countInvitation", () => {
   const count = async (user: User, email: string) => (await countInvitation(database.db, "secret", user.id, email)).allowed;
 

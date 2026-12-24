@@ -30,6 +30,8 @@ export async function profileFormProps(locale: Locale) {
     roastLevels: ROAST_LEVELS.map(value => ({ value, label: t(`roast.${value}`), hint: t(`roastHint.${value}`) })),
     settings: {
       showBirthYear: t("showBirthYear"),
+      hide: t("hide"),
+      hideHint: t("hideHint"),
       language: t("language"),
       languages: routing.locales.map(value => ({ value, label: new Intl.DisplayNames(value, { type: "language" }).of(value) ?? value })),
       theme: t("theme"),

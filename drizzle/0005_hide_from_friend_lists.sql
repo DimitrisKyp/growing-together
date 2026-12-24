@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "hidden_from_friend_lists" boolean DEFAULT false NOT NULL;
