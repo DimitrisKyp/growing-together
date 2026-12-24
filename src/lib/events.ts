@@ -53,13 +53,24 @@ export async function getEvent(userId: string, eventId: string, now = new Date()
   const found = await findEvent(userId, eventId, "view", now);
   if (!found) return null;
   const people = await db
-    .select({ id: users.id, name: users.name, role: eventPeople.role, isCelebrant: eventPeople.isCelebrant, rsvp: eventPeople.rsvp })
+    .select({
+      id: users.id,
+      name: users.name,
+      role: eventPeople.role,
+      isCelebrant: eventPeople.isCelebrant,
+      rsvp: eventPeople.rsvp,
+      isListed: eventPeople.showAsContributor,
+    })
     .from(eventPeople)
     .innerJoin(users, eq(users.id, eventPeople.userId))
     .where(eq(eventPeople.eventId, eventId))
     .orderBy(asc(eventPeople.joinedAt), asc(users.name));
 
-  const { title, occasion, visibility, stage, day } = found.event;
+  const { title, occasion, visibility, stage, day, purgeAt } = found.event;
+  const { isCelebrant } = found.viewer;
+  // After the reveal. Before it, can() has already said no.
+  const isSurprised = isCelebrant && visibility === "secret";
+  const canAnswer = found.may("answer");
   return {
     title,
     occasion,
@@ -67,13 +78,20 @@ export async function getEvent(userId: string, eventId: string, now = new Date()
     stage,
     day: toDay(day),
     daysAway: daysAwayOf(found.event, now),
+    isSurprised,
+    // Only once it is completed: before that, the day can still change.
+    deletedAt: stage === "completed" ? purgeAt : null,
     canManage: found.may("changeStage"),
     canLeave: found.may("leave") && people.filter(person => person.role).length > 1,
     canInvite: stage === "planning" && found.may("manageMembers"),
     celebrants: people.filter(person => person.isCelebrant).map(({ id, name }) => ({ name, isMe: id === userId })),
     // Without the celebrants of a secret event: they have no role.
-    members: people.flatMap(({ id, name, role, rsvp }) => (role ? [{ name, role, rsvp, isMe: id === userId }] : [])),
-    canAnswer: found.may("answer"),
+    members: people.flatMap(({ id, name, role, rsvp, isListed }) =>
+      role && (isListed || !isSurprised) ? [{ name, role, rsvp: canAnswer ? rsvp : null, isMe: id === userId }] : [],
+    ),
+    canAnswer,
+    // Null for people who have no choice.
+    isListed: canAnswer && !isCelebrant ? (people.find(person => person.id === userId)?.isListed ?? null) : null,
   };
 }
 
@@ -113,6 +131,7 @@ export async function listEvents(userId: string, now = new Date()) {
     id: event.id,
     title: event.title,
     visibility: event.visibility,
+    isCompleted: event.stage === "completed",
     day: toDay(event.day),
     daysAway: daysAwayOf(event, now),
     celebrants: celebrants.filter(person => person.eventId === event.id).map(({ id, name }) => ({ name, isMe: id === userId })),

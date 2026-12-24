@@ -68,3 +68,27 @@
     outline-offset: 2px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .confetti {
+    position: absolute;
+    top: -1rem;
+    height: 12px;
+    opacity: 0;
+    animation: confetti 3s linear both;
+  }
+}
+
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(720deg);
+  }
+}

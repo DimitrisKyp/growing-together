@@ -56,6 +56,8 @@ export const eventPeople = pgTable(
     // Empty until they answer.
     rsvp: text("rsvp", { enum: RSVPS }),
     isCelebrant: boolean("is_celebrant").notNull().default(false),
+    // Whether their name is on the list that the celebrants see after the reveal, and in the history.
+    showAsContributor: boolean("show_as_contributor").notNull().default(true),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
   },
   table => [
@@ -144,4 +146,30 @@ export const eventNotices = pgTable(
     seenAt: timestamp("seen_at", { withTimezone: true }),
   },
   table => [index("event_notices_user_id_idx").on(table.userId), index("event_notices_event_id_idx").on(table.eventId)],
+).enableRLS();
+
+// The summary that stays when an event is deleted, saved when it is completed. It has the event's id, so it can't be saved
+// twice. Names aren't copied: when people delete their account, they disappear from here too.
+export const eventHistory = pgTable("event_history", {
+  id: uuid("id").primaryKey(),
+  title: text("title").notNull(),
+  occasion: text("occasion", { enum: OCCASIONS }).notNull(),
+  day: date("day", { mode: "string" }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }).notNull(),
+}).enableRLS();
+
+export const eventHistoryPeople = pgTable(
+  "event_history_people",
+  {
+    historyId: uuid("history_id")
+      .notNull()
+      .references(() => eventHistory.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    isCelebrant: boolean("is_celebrant").notNull(),
+    // False for people who didn't want their name on the list. They still have the summary themselves.
+    isListed: boolean("is_listed").notNull(),
+  },
+  table => [primaryKey({ columns: [table.historyId, table.userId] }), index("event_history_people_user_id_idx").on(table.userId)],
 ).enableRLS();

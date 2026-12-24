@@ -10,7 +10,7 @@ const NO_DATABASE = {
 };
 const NO_EVENT_TABLES = {
   group: ["@/db/schema", "@/db/schema/events"],
-  importNames: ["events", "eventPeople", "eventInvitations", "eventTasks", "eventNotices"],
+  importNames: ["events", "eventPeople", "eventInvitations", "eventTasks", "eventNotices", "eventHistory", "eventHistoryPeople"],
   message: "Use the functions in src/lib/events.ts and its neighbours, which ask can() every time.",
 };
 // The data access layer: the only files that talk to the database.
@@ -26,7 +26,9 @@ const DATA_FILES = [
   "special-dates",
 ].map(name => `src/lib/${name}.ts`);
 
-const EVENT_FILES = ["events", "event-changes", "event-invitations", "event-notices", "event-tasks"].map(name => `src/lib/${name}.ts`);
+const EVENT_FILES = ["events", "event-changes", "event-history", "event-invitations", "event-notices", "event-tasks"].map(
+  name => `src/lib/${name}.ts`,
+);
 
 const restrictImports = (...patterns) => ({ "no-restricted-imports": ["error", { paths: [LINK], patterns }] });
 

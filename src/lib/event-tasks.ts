@@ -17,6 +17,16 @@ export async function saveRsvp(userId: string, eventId: string, rsvp: Rsvp) {
     .where(and(eq(eventPeople.eventId, eventId), eq(eventPeople.userId, userId)));
 }
 
+// Whether their name is on the list for the celebrants and in the history. Not for celebrants, who are always there.
+export async function saveShowAsContributor(userId: string, eventId: string, show: boolean) {
+  const found = await findEvent(userId, eventId, "answer");
+  if (!found || found.viewer.isCelebrant) return;
+  await db
+    .update(eventPeople)
+    .set({ showAsContributor: show })
+    .where(and(eq(eventPeople.eventId, eventId), eq(eventPeople.userId, userId)));
+}
+
 // ----- The checklist
 
 type FoundEvent = NonNullable<Awaited<ReturnType<typeof findEvent>>>;

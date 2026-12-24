@@ -83,6 +83,7 @@
     "daysAway": "{days, plural, =0 {Today!} =1 {Tomorrow} other {In # days}}",
     "datesTitle": "Upcoming dates",
     "plan": "Plan an event",
+    "history": "History",
     "invite": "Invite a friend",
     "addDate": "Add your dates",
     "reminders": "Reminders"
@@ -237,6 +238,15 @@
     "daysAway": "{days, plural, =0 {Today!} =1 {Tomorrow} other {In # days}}",
     "daysAgo": "{days, plural, =1 {Yesterday} other {# days ago}}",
     "secretWarning": "Not a word to {names}. Look innocent.",
+    "done": "Done",
+    "surprise": "Surprise! This was going on behind your back.",
+    "doneNote": "Everything here is deleted on {time}. A short summary stays in your history.",
+    "plannedByTitle": "Who planned this",
+    "listed": "Your name is on the list",
+    "notListed": "Your name is not on the list",
+    "listedHint": "When the event is completed, {names} can see who helped, and a short summary stays in the history. You can keep your name out of both.",
+    "hideMe": "Keep my name out",
+    "showMe": "Show my name",
     "openNote": "Everyone here knows about it. Gifts stay hidden from whoever it's for.",
     "membersTitle": "Who is in",
     "rsvpTitle": "Are you coming?",
@@ -276,6 +286,13 @@
     "deleted": "Task deleted. One less thing to forget.",
     "errorTitle": "Say what needs doing, in up to {max} characters.",
     "errorTooMany": "{max} tasks is the limit. This is a party, not a moon landing."
+  },
+  "History": {
+    "title": "History",
+    "intro": "Everything else is deleted a day after the party. This is what stays, and only the people who took part can see it.",
+    "empty": "Nothing yet. Go make some memories, or at least a mess.",
+    "plannedBy": "Planned by {names}",
+    "you": "you"
   },
   "EventManage": {
     "title": "Manage the event",

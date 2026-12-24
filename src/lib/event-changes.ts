@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { eventNotices, eventPeople, events, eventTasks, users } from "@/db/schema";
 import { dayIn, formatIsoDay } from "./calendar";
 import { addNotices } from "./event-notices";
+import { saveHistory } from "./event-history";
 import { findEvent } from "./events";
 import type { EventAction } from "./permissions";
 
@@ -160,7 +161,17 @@ export function completeEvent(userId: string, eventId: string, now = new Date())
       if (event.day > formatIsoDay(dayIn(event.timeZone, now))) return "too-early" as const;
       await tx.update(events).set({ stage: "completed", completedAt: now }).where(eq(events.id, eventId));
       await tx.delete(eventNotices).where(eq(eventNotices.eventId, eventId));
+      await saveHistory(tx, event, now);
       await addNotices(tx, event, "completed", await participants(tx, eventId, userId));
+      if (event.visibility === "secret") {
+        // The reveal: the first time that anything about this event is sent to the people it is for.
+        const celebrants = await tx
+          .select({ id: eventPeople.userId })
+          .from(eventPeople)
+          .where(and(eq(eventPeople.eventId, eventId), eq(eventPeople.isCelebrant, true)));
+        const ids = celebrants.map(({ id }) => id);
+        await addNotices(tx, event, "revealed", ids);
+      }
       return "done" as const;
     },
     now,

@@ -21,6 +21,8 @@ let lib: typeof import("@/lib/event-changes");
 let events: typeof import("@/lib/events");
 let notices: typeof import("@/lib/event-notices");
 let invitations: typeof import("@/lib/event-invitations");
+let tasks: typeof import("@/lib/event-tasks");
+let history: typeof import("@/lib/event-history");
 let [ann, bob, eve, zoe]: string[] = [];
 const { eventPeople, eventTasks, users } = schema;
 beforeAll(async () => {
@@ -30,13 +32,15 @@ beforeAll(async () => {
   lib = await import("@/lib/event-changes");
   notices = await import("@/lib/event-notices");
   invitations = await import("@/lib/event-invitations");
+  tasks = await import("@/lib/event-tasks");
+  history = await import("@/lib/event-history");
 }, 60_000);
 afterAll(() => database?.close());
 
 beforeEach(async () => {
   test.sendEmail.mockReset().mockResolvedValue(undefined);
   test.sendPush.mockReset().mockResolvedValue(0);
-  await database.db.execute(sql`truncate users, events, event_notices cascade`);
+  await database.db.execute(sql`truncate users, events, event_notices, event_history cascade`);
   const people = ["Ann", "Bob", "Eve", "Zoe"].map(name => ({ name, email: `${name.toLowerCase()}@example.com` }));
   [ann, bob, eve, zoe] = (await database.db.insert(users).values(people).returning()).map(user => user.id);
   const profile = { birthDay: 1, birthMonth: 1, language: "en", roastLevel: "mild" } as const;
@@ -63,7 +67,7 @@ const admins = async (eventId: string) =>
     .filter(person => person.role === "admin")
     .map(person => person.userId);
 const stage = async (eventId: string) => (await database.db.select().from(schema.events).where(eq(schema.events.id, eventId)))[0]?.stage;
-const kinds = async (userId: string) => (await notices.listNotices(userId)).map(notice => notice.kind);
+const kinds = async (userId: string, now?: Date) => (await notices.listNotices(userId, now)).map(notice => notice.kind);
 
 describe("admins", () => {
   it("can add and remove admins, also themselves, but not the last one", async () => {
@@ -214,6 +218,59 @@ it("can't be read after the deadline, even if the job is late", async () => {
   await lib.completeEvent(ann, id, done);
   expect(await events.getEvent(eve, id, new Date("2099-07-03T09:59:00Z"))).not.toBeNull();
   expect(await events.getEvent(eve, id, new Date("2099-07-03T10:00:00Z"))).toBeNull();
+});
+
+describe("completing", () => {
+  const day = "2026-06-01";
+  const now = new Date("2026-06-02T10:00:00Z");
+  const later = new Date("2026-06-03T10:00:00Z");
+
+  it("reveals a secret event to its celebrant, without the people who don't want to be listed", async () => {
+    const id = await create("secret", { day: "2099-07-01" });
+    await tasks.saveShowAsContributor(zoe, id, false);
+    await database.db.update(schema.events).set({ day });
+    expect(await events.getEvent(bob, id, now)).toBeNull();
+    await lib.completeEvent(ann, id, now);
+    expect(await kinds(bob, now)).toEqual(["revealed"]);
+    expect(await kinds(zoe, now)).toEqual(["completed"]);
+    expect(await kinds(bob, later)).toEqual([]);
+    const event = await events.getEvent(bob, id, now);
+    expect(event).toMatchObject({ isSurprised: true, canManage: false, canAnswer: false, deletedAt: later });
+    expect(event?.members.map(member => member.name)).toEqual(["Ann", "Eve"]);
+    // The others still see everyone.
+    expect((await events.getEvent(eve, id, now))?.members).toHaveLength(3);
+  });
+
+  it("leaves a summary for those who took part, from the moment the event is deleted", async () => {
+    const id = await create("secret", { members: [eve], day });
+    await database.db.update(eventPeople).set({ showAsContributor: false }).where(eq(eventPeople.userId, eve));
+    await lib.completeEvent(ann, id, now);
+    expect(await history.listHistory(ann, new Date(later.getTime() - 1))).toEqual([]);
+    const summary = { id, title: "Bob's party", occasion: "other", day: { year: 2026, month: 6, day: 1 } };
+    expect(await history.listHistory(bob, later)).toEqual([
+      { ...summary, celebrants: [{ name: "Bob", isMe: true }], contributors: [{ name: "Ann", isMe: false }] },
+    ]);
+    // Eve isn't on the list, but it is her history too. Zoe wasn't there.
+    expect(await history.listHistory(eve, later)).toHaveLength(1);
+    expect(await history.listHistory(zoe, later)).toEqual([]);
+    // It doesn't need the event, and whoever deletes their account disappears from it.
+    await database.db.delete(schema.events);
+    await database.db.delete(users).where(eq(users.id, ann));
+    expect((await history.listHistory(bob, later))[0].contributors).toEqual([]);
+  });
+
+  it("is the only way into the history", async () => {
+    const id = await create("secret", { day });
+    await lib.cancelEvent(ann, id);
+    expect(await database.db.select().from(schema.eventHistory)).toEqual([]);
+  });
+
+  it("doesn't let a celebrant hide their own name", async () => {
+    const id = await create("open");
+    await tasks.saveShowAsContributor(bob, id, false);
+    expect((await database.db.select().from(eventPeople)).every(person => person.showAsContributor)).toBe(true);
+    expect((await events.getEvent(bob, id))?.isListed).toBeNull();
+  });
 });
 
 describe("the notices", () => {

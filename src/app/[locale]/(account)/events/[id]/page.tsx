@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { ActionButton } from "@/components/ActionButton";
 import { AuthHeading } from "@/components/AuthHeading";
 import { Checklist } from "@/components/Checklist";
+import { Confetti } from "@/components/Confetti";
 import { RsvpButtons } from "@/components/RsvpButtons";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { leaveEventAction } from "@/lib/event-change-actions";
 import { RSVPS } from "@/lib/event-rules";
-import { saveRsvpAction } from "@/lib/event-task-actions";
+import { saveRsvpAction, showAsContributorAction } from "@/lib/event-task-actions";
 import { getChecklist } from "@/lib/event-tasks";
 import { getEvent } from "@/lib/events";
 import { formatDay } from "@/lib/format-day";
 import { formatNames } from "@/lib/format-names";
+import { getMyProfile } from "@/lib/profile";
 import { getCurrentUser } from "@/lib/session";
 
 type Props = PageProps<"/[locale]/events/[id]">;
@@ -54,13 +56,28 @@ async function Event({ params, searchParams }: Props) {
   const names = formatNames(locale, event.celebrants, t("you"));
   const { deleted } = await searchParams;
   const me = event.members.find(member => member.isMe);
-  const isSecret = event.visibility === "secret" && event.stage === "planning";
+  const isSecret = event.visibility === "secret";
+  const { deletedAt } = event;
+  const format = await getFormatter({ locale });
+  const timeZone = deletedAt ? (await getMyProfile())?.timeZone : undefined;
   return (
     <>
       <AuthHeading title={event.title} intro={`${t(`occasions.${event.occasion}`)} · ${t("for", { names })}`} />
       <p className="rounded-2xl border border-border bg-surface p-4">
-        <span className="font-bold">{t(event.visibility)}.</span> {isSecret ? t("secretWarning", { names }) : t("openNote")}
+        {deletedAt ? (
+          <>
+            <span className="font-bold">{event.isSurprised ? t("surprise") : `${t("done")}.`}</span>{" "}
+            {t("doneNote", {
+              time: format.dateTime(deletedAt, { weekday: "long", hour: "numeric", minute: "2-digit", timeZone }),
+            })}
+          </>
+        ) : (
+          <>
+            <span className="font-bold">{t(event.visibility)}.</span> {isSecret ? t("secretWarning", { names }) : t("openNote")}
+          </>
+        )}
       </p>
+      {event.isSurprised && <Confetti />}
       <p>
         <span className="block text-xl font-bold">{formatDay(locale, event.day, true)}</span>
         <span className="text-muted">
@@ -85,11 +102,20 @@ async function Event({ params, searchParams }: Props) {
             choices={RSVPS.map(value => ({ value, label: t(`rsvp.${value}`) }))}
             label={t("rsvpTitle")}
           />
+          {event.isListed !== null && (
+            <details>
+              <summary className="min-h-6 cursor-pointer text-sm text-muted">{t(event.isListed ? "listed" : "notListed")}</summary>
+              <p className="mt-2 mb-3 text-sm text-muted">{t("listedHint", { names })}</p>
+              <ActionButton action={showAsContributorAction} hidden={{ locale, eventId: id, show: String(!event.isListed) }}>
+                {t(event.isListed ? "hideMe" : "showMe")}
+              </ActionButton>
+            </details>
+          )}
         </section>
       )}
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="text-xl font-bold">{t("membersTitle")}</h2>
+          <h2 className="text-xl font-bold">{t(event.isSurprised ? "plannedByTitle" : "membersTitle")}</h2>
           {event.canAnswer && (
             <p className="text-sm text-muted">
               {t("rsvpCount", {

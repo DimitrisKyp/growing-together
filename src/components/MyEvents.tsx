@@ -30,7 +30,7 @@ export async function MyEvents({ locale, userId }: { locale: Locale; userId: str
                 {event.title}
               </Link>
               <span className="block text-sm text-muted">
-                {t(event.visibility)} · {t("for", { names: formatNames(locale, event.celebrants, t("you")) })}
+                {t(event.isCompleted ? "done" : event.visibility)} · {t("for", { names: formatNames(locale, event.celebrants, t("you")) })}
               </span>
             </div>
             <div className="shrink-0 text-right">

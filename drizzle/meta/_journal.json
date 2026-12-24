@@ -120,6 +120,13 @@
       "when": 1798121477271,
       "tag": "0016_keep-event-admin",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798121715504,
+      "tag": "0017_event-history",
+      "breakpoints": true
     }
   ]
 }

@@ -241,8 +241,8 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 3.6 Invite friends and friends of friends; show neutral details until they accept
 - [x] 3.7 Add admin actions: remove members, add or remove admins, postpone, cancel, complete
 - [x] 3.8 Keep at least one admin until the event is deleted, including when an admin leaves or deletes their account (a database trigger: whoever joined first takes over, the birthday person only if nobody else is left)
-- [ ] 3.9 Build the reveal for secret events: status change, notification, contributor list without amounts, confetti
-- [ ] 3.10 Save the history summary on completion; build the history page
+- [x] 3.9 Build the reveal for secret events: status change, notification, contributor list without amounts, confetti
+- [x] 3.10 Save the history summary on completion; build the history page
 - [ ] 3.11 Build the hourly deletion job, with complete, postpone and cancel reminders to admins, and failure alerts
 - [ ] 3.12 Write the Playwright "nosy birthday person" test: try every page and endpoint in secret, open and self-organised events
 

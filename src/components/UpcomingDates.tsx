@@ -65,6 +65,9 @@ export async function UpcomingDates({ locale, userId, timeZone }: { locale: Loca
         <Link href="/reminders" className="inline-flex min-h-11 items-center rounded-lg border border-control px-5 font-bold">
           {t("reminders")}
         </Link>
+        <Link href="/history" className="inline-flex min-h-11 items-center rounded-lg border border-control px-5 font-bold">
+          {t("history")}
+        </Link>
       </div>
     </div>
   );

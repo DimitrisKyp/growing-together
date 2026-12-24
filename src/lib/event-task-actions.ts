@@ -6,7 +6,7 @@ import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { readLocale, requireUser } from "./action-helpers";
 import { MAX_TASKS, RSVPS, TASK_TITLE_MAX_LENGTH, taskTitleInput } from "./event-rules";
-import { addTask, claimTask, deleteTask, releaseTask, saveRsvp, setTaskDone } from "./event-tasks";
+import { addTask, claimTask, deleteTask, releaseTask, saveRsvp, saveShowAsContributor, setTaskDone } from "./event-tasks";
 import type { FormState } from "./form-state";
 
 // These stay on the page and only refresh its data, so nobody loses their place in a long list.
@@ -15,6 +15,13 @@ export async function saveRsvpAction(data: FormData): Promise<void> {
   const user = await requireUser(readLocale(data));
   const input = z.object({ eventId: z.uuid(), rsvp: z.enum(RSVPS) }).safeParse(Object.fromEntries(data));
   if (input.success) await saveRsvp(user.id, input.data.eventId, input.data.rsvp);
+  refresh();
+}
+
+export async function showAsContributorAction(data: FormData): Promise<void> {
+  const user = await requireUser(readLocale(data));
+  const eventId = z.uuid().safeParse(data.get("eventId")).data;
+  if (eventId) await saveShowAsContributor(user.id, eventId, data.get("show") === "true");
   refresh();
 }
 
