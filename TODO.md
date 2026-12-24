@@ -184,7 +184,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 
 - [x] 0.1 Create the Next.js app with strict TypeScript, ESLint and Prettier
 - [x] 0.2 Create the production Supabase project; connect with TLS and a verified certificate
-- [ ] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup. *The first migration (auth tables) is in `drizzle/`; tick when `npm run db:migrate:production` has run it*
+- [x] 0.3 Set up Drizzle and the migration workflow; validate environment variables with Zod at startup.
 - [x] 0.4 Deploy to Vercel from `main` only, in Frankfurt. Preview deployments stay off until they have their own test database
 - [x] 0.5 Add CI: type check, lint, tests, build
 - [x] 0.6 Set up next-intl with English and Greek; CI fails on missing keys
@@ -204,6 +204,12 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [ ] 1.6 Email invitations: random token stored as a hash, single use, expires in 7 days
 - [ ] 1.7 Accept, decline, revoke and resend invitations; remove or block a friend
 - [ ] 1.8 Show friend lists to direct friends, with the option to hide yourself
+- [x] 1.9 **Resend setup**, needed before inviting anyone: until then `onboarding@resend.dev` only delivers to the Resend account's own address
+  - Create a separate Resend account for Growing Together, so its email allowance and sender reputation stay apart from other projects
+  - Buy a domain and verify it in Resend (SPF and DKIM records)
+  - Create an API key with sending access, limited to that domain; delete the temporary "All domains" key
+  - In Vercel, update `RESEND_API_KEY` and `EMAIL_FROM` (`Growing Together <hello@the-domain>`); if the app moves to the domain, update `BETTER_AUTH_URL` too
+  - Redeploy, then check that a verification email reaches an address outside the Resend account
 
 **Done when:** you can invite a real friend and they appear in your list.
 
