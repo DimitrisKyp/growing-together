@@ -22,7 +22,13 @@ export async function AccountMenu() {
     <form action={signOut} className="flex items-center gap-2">
       {user.sessionNeedsRefresh && <KeepSignedIn />}
       <input type="hidden" name="locale" value={locale} />
-      <span className="max-w-40 truncate text-sm text-muted">{user.name}</span>
+      <Link
+        href="/profile"
+        aria-label={t("profile", { name: user.name })}
+        className="flex min-h-11 items-center text-sm text-muted underline"
+      >
+        <span className="max-w-40 truncate">{user.name}</span>
+      </Link>
       <button type="submit" className="min-h-11 rounded-lg border border-control px-3 text-sm">
         {t("signOut")}
       </button>

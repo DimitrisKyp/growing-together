@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ProfileGate } from "@/components/ProfileGate";
 import { routing } from "@/i18n/routing";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
@@ -17,6 +19,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <Suspense>
+        <ProfileGate locale={locale} />
+      </Suspense>
       <h1 className="max-w-3xl text-4xl font-bold text-balance sm:text-5xl">{t("title")}</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">{t("intro")}</p>
       <ul className="mt-10 grid gap-4 sm:grid-cols-3">

@@ -31,7 +31,39 @@
   },
   "Account": {
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "profile": "{name}: your profile"
+  },
+  "Profile": {
+    "title": "Your profile",
+    "intro": "The facts your friends will use against you.",
+    "welcomeTitle": "Three quick questions",
+    "welcomeIntro": "Then you're in. We'd ask for your age, but we're polite.",
+    "welcomeSubmit": "Done",
+    "name": "Your name",
+    "birthday": "Your birthday",
+    "birthdayHint": "Your friends will see the day and month. The year is optional and stays hidden unless you decide to show it.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "choose": "–",
+    "showBirthYear": "Show my birth year to my friends",
+    "roastLevel": "How much may we tease you?",
+    "roast": { "off": "Not at all", "mild": "A little", "spicy": "Bring it on" },
+    "roastHint": {
+      "off": "Only kind words. We'll manage somehow.",
+      "mild": "Gentle jokes, like a good friend.",
+      "spicy": "Like a good friend after midnight."
+    },
+    "language": "Language for emails and reminders",
+    "theme": "Theme",
+    "themeHint": "Used on this device now, and on new devices when you sign in.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. You haven't aged a day.",
+    "errorName": "Enter your name, up to {max} characters.",
+    "errorBirthday": "That date doesn't exist, or it's still in the future. Check the day, month and year.",
+    "errorGeneric": "Something in the form isn't right. Reload the page and try again."
   },
   "Auth": {
     "name": "Your name",
