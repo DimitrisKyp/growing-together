@@ -6,3 +6,4 @@ export * from "./profiles";
 export * from "./friends";
 export * from "./special-dates";
 export * from "./groups";
+export * from "./push-subscriptions";

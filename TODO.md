@@ -220,7 +220,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 2.2 Handle 29 February, timezones, and Greek name days that move with Easter (such as St George)
 - [x] 2.3 Create groups and manage their members (private to the person who creates them)
 - [x] 2.4 Make the app installable: manifest, icons, service worker
-- [ ] 2.5 Add push notifications, with instructions for iPhone users to install the app first
+- [x] 2.5 Add push notifications, with instructions for iPhone users to install the app first
 - [ ] 2.6 Build the daily reminder job: protected by a secret, and safe to run twice without duplicates
 - [ ] 2.7 Add reminder preferences: days before, push or email, mute
 

@@ -45,6 +45,14 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...VALID, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" })).not.toThrow();
   });
 
+  it("needs both push keys or neither, in the right form", () => {
+    const [VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY] = ["B".repeat(87), "p".repeat(43)];
+    expect(parseEnv({ ...VALID, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY }).VAPID_PUBLIC_KEY).toBe(VAPID_PUBLIC_KEY);
+    expect(() => parseEnv({ ...VALID, VAPID_PUBLIC_KEY })).toThrow(/VAPID_PRIVATE_KEY/);
+    expect(() => parseEnv({ ...VALID, VAPID_PUBLIC_KEY: "short", VAPID_PRIVATE_KEY })).toThrow(/VAPID_PUBLIC_KEY/);
+    expect(parseEnv({ ...VALID, VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: "" }).VAPID_PUBLIC_KEY).toBeUndefined();
+  });
+
   it("refuses to print emails on Vercel, where the terminal is a shared log", () => {
     expect(() => parseEnv({ ...VALID, VERCEL: "1" })).toThrow(/EMAIL_TRANSPORT/);
   });

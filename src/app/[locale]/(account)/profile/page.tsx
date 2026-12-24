@@ -33,6 +33,11 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/profi
           {t("datesLink")}
         </Link>
       </p>
+      <p>
+        <Link href="/reminders" className="font-bold text-accent underline">
+          {t("remindersLink")}
+        </Link>
+      </p>
       <Suspense>
         <MyProfile locale={locale} />
       </Suspense>

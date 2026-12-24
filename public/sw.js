@@ -34,3 +34,27 @@ self.addEventListener("fetch", event => {
     })(),
   );
 });
+
+self.addEventListener("push", event => {
+  // Written by src/lib/push.ts and encrypted for this device only.
+  const { title, body, path } = event.data.json();
+  // Browsers require a visible notification for every message.
+  event.waitUntil(
+    self.registration.showNotification(title, { body, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", data: { path } }),
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = new URL(event.notification.data.path, self.location.origin);
+  // Never to another site.
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: "window" });
+      if (!open) return self.clients.openWindow(url.href);
+      await open.focus();
+      await open.navigate(url.href);
+    })(),
+  );
+});

@@ -39,6 +39,7 @@
     "title": "Your profile",
     "intro": "The facts your friends will use against you.",
     "datesLink": "Name day and other dates",
+    "remindersLink": "Reminders and notifications",
     "welcomeTitle": "Three quick questions",
     "welcomeIntro": "Then you're in. We'd ask for your age, but we're polite.",
     "welcomeSubmit": "Done",
@@ -81,7 +82,8 @@
     "turns": "turning {age}",
     "daysAway": "{days, plural, =0 {Today!} =1 {Tomorrow} other {In # days}}",
     "invite": "Invite a friend",
-    "addDate": "Add your dates"
+    "addDate": "Add your dates",
+    "reminders": "Reminders"
   },
   "Dates": {
     "title": "Your dates",
@@ -124,6 +126,35 @@
     "errorTooMany": "{max} dates is the limit. Not every day can be special.",
     "errorHasNameDay": "You already have a name day. Delete it first to change it.",
     "errorGeneric": "Something in the form isn't right. Reload the page and try again."
+  },
+  "Reminders": {
+    "title": "Reminders",
+    "intro": "So \"I forgot\" is never your excuse again."
+  },
+  "Push": {
+    "title": "Notifications on this device",
+    "loading": "Checking this device…",
+    "on": "On. We'll tap you on the shoulder.",
+    "off": "Off. This device knows nothing.",
+    "denied": "Notifications are blocked for this site. Allow them in your browser's or phone's settings, then come back.",
+    "unsupported": "This browser can't show notifications. Try another one, or a normal window instead of a private one.",
+    "notSetUp": "Notifications aren't available yet.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "test": "Send a test",
+    "working": "One moment…",
+    "sent": "Sent. It should appear any second now.",
+    "failed": "That didn't work. Turn notifications off and on, then try again.",
+    "tooMany": "That's enough tests. It works, we promise. Try again in an hour.",
+    "turnOnFailed": "We couldn't turn notifications on. Try again in a moment.",
+    "installTitle": "First, put the app on your home screen",
+    "installWhy": "Apple allows notifications only from apps on the home screen. It takes ten seconds:",
+    "installStep1": "Tap the Share button. In some versions it's behind the ••• button.",
+    "installStep2": "Choose \"Add to Home Screen\".",
+    "installStep3": "Open the app from its new icon, sign in, and come back to this page.",
+    "installAfter": "You need iOS 16.4 or newer.",
+    "testTitle": "It works!",
+    "testBody": "This is what a reminder looks like. Now you have no excuse."
   },
   "Friends": {
     "groupsLink": "Your groups",

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { registerServiceWorker } from "@/lib/service-worker";
 
-// Installs public/sw.js. Without it, or in a browser that can't, the app works the same while online.
+// Without a service worker, or in a browser that can't have one, the app works the same while online.
 export function ServiceWorker() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
+    registerServiceWorker().catch(() => {
       // Some private windows refuse it.
     });
   }, []);

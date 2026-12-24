@@ -53,6 +53,9 @@ export async function countInvitation(db: Database, secret: string, userId: stri
   return countAttempt(db, hashKey(secret, ["invitation", "address", email]), INVITATION_RULES.toAddress);
 }
 
+export const countTestPush = (db: Database, secret: string, userId: string) =>
+  countAttempt(db, hashKey(secret, ["test-push", userId]), { max: 10, seconds: HOUR });
+
 // Counts one attempt and says whether it is allowed. It is a single statement, so Postgres makes simultaneous
 // attempts wait for each other: reading first and writing later would let them all through together.
 export async function countAttempt(db: Database, key: string, { max, seconds }: Pick<Rule, "max" | "seconds">) {
