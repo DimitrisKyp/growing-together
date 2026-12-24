@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef } from "react";
-import { IDLE, type FormState } from "@/lib/form-state";
+import { useId } from "react";
+import type { FormState } from "@/lib/form-state";
 import { saveThemeChoice } from "@/lib/theme-choice";
 import { CONTROL, DayMonthFields } from "./DayMonthFields";
+import { FormFooter } from "./FormFooter";
+import { useServerForm } from "./useServerForm";
 
 type Option = { value: string; label: string; hint?: string };
 
@@ -33,27 +35,15 @@ type Props = {
 };
 
 export function ProfileForm({ action, locale, values: saved, text, nameMaxLength, months, roastLevels, settings }: Props) {
-  // `attempt` counts answers from the server; see the key below.
-  const [{ state, attempt }, formAction, pending] = useActionState(
-    async (previous: { state: FormState; attempt: number }, data: FormData) => {
-      // Onboarding doesn't ask for the time zone: this device knows it.
-      if (!settings) data.set("timeZone", Intl.DateTimeFormat().resolvedOptions().timeZone);
-      const next = await action(previous.state, data);
-      if (next.status === "done") saveThemeChoice(String(data.get("theme")));
-      return { state: next, attempt: previous.attempt + 1 };
-    },
-    { state: IDLE, attempt: 0 },
-  );
-  const formRef = useRef<HTMLFormElement>(null);
+  const { formRef, formAction, pending, attempt, error, doneMessage } = useServerForm(async (previous, data) => {
+    // Onboarding doesn't ask for the time zone: this device knows it.
+    if (!settings) data.set("timeZone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const next = await action(previous, data);
+    if (next.status === "done") saveThemeChoice(String(data.get("theme")));
+    return next;
+  });
   const id = useId();
 
-  // After a failed attempt, move to the first problem, so keyboard and screen reader users don't have to look for it.
-  useEffect(() => {
-    if (state.status !== "error") return;
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-form-message]')?.focus();
-  }, [state]);
-
-  const error = state.status === "error" ? state : undefined;
   const values = error?.values ?? saved;
   const nameError = error?.fieldErrors?.name;
   const birthdayError = error?.fieldErrors?.birthday;
@@ -67,8 +57,6 @@ export function ProfileForm({ action, locale, values: saved, text, nameMaxLength
     <form ref={formRef} action={formAction} className="flex flex-col gap-6">
       <input type="hidden" name="locale" value={locale} />
 
-      {/* React resets a form after its action, and a <select> then forgets a changed defaultValue. A new key builds
-          the fields again with the right values. */}
       <div key={attempt} className="flex flex-col gap-6">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-name`} className="font-bold">
@@ -230,19 +218,7 @@ export function ProfileForm({ action, locale, values: saved, text, nameMaxLength
         )}
       </div>
 
-      {error?.message && (
-        <p role="alert" data-form-message tabIndex={-1} className="font-bold text-danger outline-none">
-          {error.message}
-        </p>
-      )}
-      {/* Always in the page, because screen readers announce changes inside a status, not one that appears. */}
-      <p role="status" className="font-bold empty:hidden">
-        {state.status === "done" && !pending ? state.message : ""}
-      </p>
-
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-5 font-bold text-on-accent disabled:opacity-70">
-        {pending ? text.pending : text.submit}
-      </button>
+      <FormFooter error={error?.message} doneMessage={doneMessage} pending={pending} text={text} />
     </form>
   );
 }

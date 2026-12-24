@@ -126,6 +126,7 @@
     "errorGeneric": "Something in the form isn't right. Reload the page and try again."
   },
   "Friends": {
+    "groupsLink": "Your groups",
     "title": "Your friends",
     "intro": "The people who know your birthday, and will use it.",
     "none": "Nobody here yet. Invite someone before it gets awkward.",
@@ -165,6 +166,36 @@
       "resent": "Sent again, with a new link. The old one no longer works.",
       "tooMany": "That's enough invitations for now. Try again tomorrow.",
       "gone": "That's no longer there. Here is the current list."
+    }
+  },
+  "Groups": {
+    "title": "Your groups",
+    "intro": "Sort your friends into groups. Only you can see them, so name them honestly.",
+    "none": "No groups yet. Everyone is equal, for now.",
+    "members": "{count, plural, =0 {Nobody} one {# friend} other {# friends}}",
+    "newTitle": "New group",
+    "name": "Name",
+    "nameHint": "For example: family, work, people who still owe me money.",
+    "create": "Create group",
+    "creating": "Creating…",
+    "backToFriends": "Back to your friends",
+    "groupTitle": "Your group",
+    "groupIntro": "Only you can see this group. Nobody is told that they're in it, or that they're not.",
+    "whoIsIn": "Who is in?",
+    "noFriends": "You need friends for this part. Invite someone first.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. Your secret is safe.",
+    "delete": "Delete this group",
+    "deleteHint": "Only the group goes. Your friends stay your friends.",
+    "deleteConfirm": "Yes, delete it",
+    "back": "Back to your groups",
+    "errorName": "Give the group a name, up to {max} characters.",
+    "errorTooMany": "{max} groups is the limit. Nobody is that popular.",
+    "errorGeneric": "Something in the form isn't right. Reload the page and try again.",
+    "notice": {
+      "deleted": "Group deleted. Your friends will never know.",
+      "gone": "That group is no longer there. Here is the current list."
     }
   },
   "Friend": {

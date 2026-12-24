@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef } from "react";
-import { IDLE, type FormState } from "@/lib/form-state";
+import { useId } from "react";
+import type { FormState } from "@/lib/form-state";
 import { CONTROL, DayMonthFields } from "./DayMonthFields";
+import { FormFooter } from "./FormFooter";
+import { useServerForm } from "./useServerForm";
 
 type Props = {
   action: (state: FormState, data: FormData) => Promise<FormState>;
@@ -16,23 +18,9 @@ type Props = {
 };
 
 export function DateForm({ action, locale, months, kinds, feasts, defaultKind, titleMaxLength, text }: Props) {
-  // `attempt` is the fields' key: see ProfileForm.
-  const [{ state, attempt }, formAction, pending] = useActionState(
-    async (previous: { state: FormState; attempt: number }, data: FormData) => ({
-      state: await action(previous.state, data),
-      attempt: previous.attempt + 1,
-    }),
-    { state: IDLE, attempt: 0 },
-  );
-  const formRef = useRef<HTMLFormElement>(null);
+  const { formRef, formAction, pending, attempt, error, doneMessage } = useServerForm(action);
   const id = useId();
 
-  useEffect(() => {
-    if (state.status !== "error") return;
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-form-message]')?.focus();
-  }, [state]);
-
-  const error = state.status === "error" ? state : undefined;
   const values = error?.values ?? {};
   const titleError = error?.fieldErrors?.title;
   const feastError = error?.fieldErrors?.feast;
@@ -135,17 +123,7 @@ export function DateForm({ action, locale, months, kinds, feasts, defaultKind, t
         </fieldset>
       </div>
 
-      {error?.message && (
-        <p role="alert" data-form-message tabIndex={-1} className="font-bold text-danger outline-none">
-          {error.message}
-        </p>
-      )}
-      <p role="status" className="font-bold empty:hidden">
-        {state.status === "done" && !pending ? state.message : ""}
-      </p>
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-5 font-bold text-on-accent disabled:opacity-70">
-        {pending ? text.pending : text.submit}
-      </button>
+      <FormFooter error={error?.message} doneMessage={doneMessage} pending={pending} text={text} />
     </form>
   );
 }

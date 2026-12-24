@@ -86,7 +86,7 @@ The plan uses the default until you change it.
 - **Kept after deletion:** `event_history`, `event_history_people`, `open_balances`
 - **Safety:** `reports`, `blocks`
 
-A **group** is a lasting circle of friends that everyone in it can see. An **event** has its own participant list, copied from a group. For secret events, the birthday person is left out of the invitations. Being in a group never grants access to an event. Groups have no chat; only events do.
+A **group** is a private label a person puts on their own friends, such as "family". Only its owner can see it, and nobody is told that they are in one. An **event** has its own participant list, copied from one of the creator's groups. For secret events, the birthday person is left out of the invitations. Being in a group never grants access to an event. Groups have no chat; only events do.
 
 ### Permissions (ABAC)
 
@@ -218,7 +218,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 
 - [x] 2.1 Add birthdays, name days and custom dates; build the home screen with upcoming dates
 - [x] 2.2 Handle 29 February, timezones, and Greek name days that move with Easter (such as St George)
-- [ ] 2.3 Create groups and manage their members
+- [x] 2.3 Create groups and manage their members (private to the person who creates them)
 - [ ] 2.4 Make the app installable: manifest, icons, service worker
 - [ ] 2.5 Add push notifications, with instructions for iPhone users to install the app first
 - [ ] 2.6 Build the daily reminder job: protected by a secret, and safe to run twice without duplicates

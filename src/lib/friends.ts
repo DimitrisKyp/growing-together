@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, ne, notExists, or } from "drizzle-orm";
 import { db } from "@/db";
 import { blocks, friendships, invitations, profiles, users } from "@/db/schema";
+import { leaveEachOthersGroups } from "./groups";
 
 // Every function starts with the id of the person who is asking, from their session.
 
@@ -16,8 +17,12 @@ const isFriendOf = (userId: string) =>
 
 const isPair = (a: string, b: string) => and(eq(friendships.userA, pair(a, b).userA), eq(friendships.userB, pair(a, b).userB));
 
+// Not finished on purpose: other queries add to it, or use it as a part.
+export const selectFriends = (userId: string, from: Pick<typeof db, "select"> = db) =>
+  from.select({ id: users.id, name: users.name }).from(users).innerJoin(friendships, isFriendOf(userId)).$dynamic();
+
 export function listFriends(userId: string) {
-  return db.select({ id: users.id, name: users.name }).from(users).innerJoin(friendships, isFriendOf(userId)).orderBy(users.name);
+  return selectFriends(userId).orderBy(users.name);
 }
 
 // What a friend may see: their name, birthday, and who their friends are. Null if the two aren't friends.
@@ -75,7 +80,10 @@ export function listBlocked(userId: string) {
 }
 
 export async function removeFriend(userId: string, friendId: string) {
-  await db.delete(friendships).where(isPair(userId, friendId));
+  await db.transaction(async tx => {
+    await tx.delete(friendships).where(isPair(userId, friendId));
+    await leaveEachOthersGroups(tx, userId, friendId);
+  });
 }
 
 // Ends the friendship and every open invitation between the two. The other person is not told: an invitation they
@@ -93,6 +101,7 @@ export async function blockPerson(userId: string, otherId: string) {
     await tx.delete(invitations).where(and(eq(invitations.inviterId, userId), eq(invitations.email, emailOf(otherId))));
     await tx.insert(blocks).values({ blockerId: userId, blockedId: otherId }).onConflictDoNothing();
     await tx.delete(friendships).where(isPair(userId, otherId));
+    await leaveEachOthersGroups(tx, userId, otherId);
   });
 }
 

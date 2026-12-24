@@ -93,6 +93,11 @@ async function Friends({ locale, searchParams }: { locale: Locale; searchParams:
       ) : (
         <p className="text-muted">{t("none")}</p>
       )}
+      <p>
+        <Link href="/groups" className="font-bold text-accent underline">
+          {t("groupsLink")}
+        </Link>
+      </p>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">{t("inviteTitle")}</h2>
