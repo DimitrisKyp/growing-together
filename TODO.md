@@ -15,6 +15,7 @@ Each event has its own temporary group chats, so nobody collects dozens of dead 
 | Home screen | Upcoming dates in your circle, active events and invitations. No posts, likes or followers. |
 | Profile | One profile picture plus personal information |
 | Event types | **Secret:** the birthday person knows nothing until the reveal. **Open:** they know and take part from the start. **Self-organised:** an open event where the birthday person is the creator and admin. |
+| Occasions | Birthdays, name days, anniversaries, graduations or anything else worth celebrating. An event can be for several people, such as a couple. "The birthday person" in this plan means everyone the event is for, whatever the occasion; the code calls them celebrants. |
 | Person of interest | Every event asks who it is for. The app uses this to hide gifts from that person in every event type. |
 | Open events | The birthday person has access to everything, including the main chat, except gifts, expenses and the backstage chat. |
 | Self-organised events | The birthday person has access to everything except gifts and the backstage chat. They do see expenses, apart from surprise costs. |
@@ -229,9 +230,9 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 ### Phase 3: Secret events (the core)
 
 - [x] 3.1 Write `can()` and unit-test every cell of the permissions table (`src/lib/permissions.ts`)
-- [ ] 3.2 Build the data access layer; block direct database imports elsewhere with a lint rule
-- [ ] 3.3 Create an event: ask who it is for (a friend or me), secret or open, date and members. "Me" is always open. The creator becomes admin
-- [ ] 3.4 Add a database constraint: the birthday person can never be an admin of a secret event
+- [x] 3.2 Build the data access layer; block direct database imports elsewhere with a lint rule (`src/lib/events.ts`)
+- [x] 3.3 Create an event: ask who it is for (a friend or me), secret or open, date and members. "Me" is always open. The creator becomes admin. Members are chosen with the invitations in 3.6
+- [x] 3.4 Add a database constraint: the birthday person can never be an admin of a secret event
 - [ ] 3.5 Build the event page, RSVP and planning checklist
 - [ ] 3.6 Invite friends and friends of friends; show neutral details until they accept
 - [ ] 3.7 Add admin actions: remove members, add or remove admins, postpone, cancel, complete

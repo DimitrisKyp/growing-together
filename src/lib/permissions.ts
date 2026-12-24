@@ -22,7 +22,8 @@ export const EVENT_ACTIONS = [
 ] as const;
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 
-// How somebody relates to one event. `role` is null for outsiders, and that includes people who were invited but haven't
+// How somebody relates to one event. The celebrants are the people it is for, whatever the occasion: one friend on their
+// birthday, or a couple on their anniversary. `role` is null for outsiders, and that includes people who were invited but haven't
 // accepted yet.
 export type Viewer = { role: "admin" | "member" | null; isCelebrant: boolean };
 
@@ -41,9 +42,9 @@ export function can(viewer: Viewer, action: EventAction, event: EventState): boo
   if (action === "viewHistory") return false;
   if (action === "usePhotos" && !event.albumOpen) return false;
 
-  // Before anything about roles: being an admin must never show the birthday person what is hidden from them.
+  // Before anything about roles: being an admin must never show celebrants what is hidden from them.
   if (viewer.isCelebrant && isHiddenFromCelebrant(action, event)) return false;
-  // After the reveal, the birthday person of a secret event may look, although they were never a member.
+  // After the reveal, the celebrants of a secret event may look, although they were never members.
   if (viewer.isCelebrant && event.visibility === "secret") return action === "view" || action === "usePhotos";
 
   if (viewer.role === null) return false;
@@ -58,7 +59,7 @@ export function can(viewer: Viewer, action: EventAction, event: EventState): boo
     // A secret event has only the backstage chat.
     case "useMainChat":
       return event.visibility === "open";
-    // The birthday person sees them only when they organise the event themselves.
+    // A celebrant sees them only when they organise the event themselves.
     case "viewExpenses":
       return !viewer.isCelebrant || isAdmin;
     case "manageMembers":

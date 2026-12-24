@@ -3,15 +3,13 @@
 import { getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { db } from "@/db";
 import { redirect } from "@/i18n/navigation";
 import { readInvitationToken, readLocale, requireUser } from "./action-helpers";
-import { env } from "./env";
 import type { FormState } from "./form-state";
 import { deliverInvitation } from "./invitation-delivery";
 import { acceptInvitation, createInvitation } from "./invitations";
 import { getMyProfile } from "./profile";
-import { countInvitation } from "./rate-limit";
+import { countInvitation } from "./limits";
 
 const emailInput = z.string().trim().toLowerCase().pipe(z.email());
 
@@ -29,7 +27,7 @@ export async function sendInvitation(_state: FormState, data: FormData): Promise
   if (!email.success) return wrongEmail(t("errorEmail"));
   if (email.data === user.email) return wrongEmail(t("errorSelf"));
 
-  const { allowed } = await countInvitation(db, env.BETTER_AUTH_SECRET, user.id, email.data);
+  const { allowed } = await countInvitation(user.id, email.data);
   if (!allowed) return { status: "error", message: t("errorTooMany"), values };
 
   const invitation = await createInvitation(user.id, email.data);

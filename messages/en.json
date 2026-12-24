@@ -1,7 +1,7 @@
 {
   "App": {
     "name": "Growing Together",
-    "description": "Plan birthdays with your friends, behind their backs or right in front of them.",
+    "description": "Plan celebrations with your friends, behind their backs or right in front of them.",
     "skipToContent": "Skip to content"
   },
   "Language": {
@@ -81,6 +81,8 @@
     "nameDay": "Name day",
     "turns": "turning {age}",
     "daysAway": "{days, plural, =0 {Today!} =1 {Tomorrow} other {In # days}}",
+    "datesTitle": "Upcoming dates",
+    "plan": "Plan an event",
     "invite": "Invite a friend",
     "addDate": "Add your dates",
     "reminders": "Reminders"
@@ -217,6 +219,59 @@
       "gone": "That's no longer there. Here is the current list."
     }
   },
+  "Event": {
+    "pageTitle": "Event",
+    "listTitle": "Your events",
+    "occasions": {
+      "birthday": "Birthday",
+      "name_day": "Name day",
+      "anniversary": "Anniversary",
+      "graduation": "Graduation",
+      "other": "Special occasion"
+    },
+    "secret": "Secret",
+    "open": "Open",
+    "for": "for {names}",
+    "you": "you",
+    "youInList": "You",
+    "daysAway": "{days, plural, =0 {Today!} =1 {Tomorrow} other {In # days}}",
+    "daysAgo": "{days, plural, =1 {Yesterday} other {# days ago}}",
+    "secretWarning": "Not a word to {names}. Look innocent.",
+    "openNote": "Everyone here knows about it. Gifts stay hidden from whoever it's for.",
+    "membersTitle": "Who is in",
+    "admin": "Admin",
+    "back": "Back to the home page"
+  },
+  "EventForm": {
+    "pageTitle": "Plan an event",
+    "intro": "Birthday, name day, graduation, or surviving another year of marriage.",
+    "me": "Me",
+    "who": "Who is it for?",
+    "whoHint": "Choose one or more, such as a couple.",
+    "whoHintAlone": "Only you, for now. Invite friends to plan something for them.",
+    "occasion": "What are we celebrating?",
+    "choose": "–",
+    "title": "Give it a name",
+    "titleHint": "For example: Forty and still fabulous.",
+    "day": "When is it?",
+    "dayFilledIn": "We filled in their next one. Change it if the party is on another day.",
+    "visibility": "Do they know?",
+    "visibilityHint": "You can't change this later, so choose well.",
+    "ownIsOpen": "An event for yourself is always open. You're a terrible person to keep secrets from.",
+    "visibilityHints": {
+      "secret": "They see nothing until the event is over and you reveal it.",
+      "open": "They take part from the start. Only gifts and surprises stay hidden from them."
+    },
+    "submit": "Create event",
+    "pending": "Creating…",
+    "errorTitle": "Give the event a name, up to {max} characters.",
+    "errorOccasion": "Choose what you're celebrating.",
+    "errorWho": "Choose who it's for: at least one person, and at most {max}.",
+    "errorNotFriends": "Somebody you chose is no longer in your friends. Reload the page and choose again.",
+    "errorVisibility": "Choose secret or open. An event for yourself can't be secret.",
+    "errorDay": "Choose a day from today on, within the next two years.",
+    "errorTooMany": "You're already planning {max} events. Finish one first, party animal."
+  },
   "Groups": {
     "title": "Your groups",
     "intro": "Sort your friends into groups. Only you can see them, so name them honestly.",
@@ -260,7 +315,7 @@
   "Invitation": {
     "title": "Invitation",
     "heading": "{name} wants you here",
-    "intro": "Growing Together is where friends plan each other's birthdays. Say yes and you'll be connected.",
+    "intro": "Growing Together is where friends plan each other's birthdays, name days and every other excuse to celebrate. Say yes and you'll be connected.",
     "emailHint": "The invitation works only with this address.",
     "haveAccount": "I already have an account",
     "accept": "Accept",
@@ -334,7 +389,7 @@
   },
   "Email": {
     "inviteSubject": "{name} invited you to Growing Together",
-    "inviteText": "Hi!\n\n{name} invited you to Growing Together, a small app where friends plan birthdays together.\n\nOpen this link to answer:\n{link}\n\nIt works once, for 7 days, and only with this email address. If you don't know {name}, ignore this email and nothing will happen.\n\nGrowing Together",
+    "inviteText": "Hi!\n\n{name} invited you to Growing Together, a small app where friends plan celebrations together.\n\nOpen this link to answer:\n{link}\n\nIt works once, for 7 days, and only with this email address. If you don't know {name}, ignore this email and nothing will happen.\n\nGrowing Together",
     "verifySubject": "Confirm your email for Growing Together",
     "verifyText": "Hi!\n\nOpen this link to confirm your email address:\n{link}\n\nIt works for 24 hours. If you didn't sign up for Growing Together, ignore this email and nothing will happen.\n\nGrowing Together",
     "resetSubject": "Reset your Growing Together password",

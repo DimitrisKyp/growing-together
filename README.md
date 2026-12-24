@@ -1,6 +1,6 @@
 # Growing Together
 
-Plan birthdays with your friends: secretly, openly, or for yourself. The plan and the rules are in [TODO.md](TODO.md).
+Plan birthdays, name days, anniversaries and other celebrations with your friends: secretly, openly, or for yourself. The plan and the rules are in [TODO.md](TODO.md).
 
 ## Run it
 
