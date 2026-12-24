@@ -5,12 +5,11 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { redirect } from "@/i18n/navigation";
-import { invitationPath, readInvitationToken, readLocale, requireUser } from "./action-helpers";
-import { invitationEmail } from "./auth-emails";
-import { sendEmail } from "./email";
+import { readInvitationToken, readLocale, requireUser } from "./action-helpers";
 import { env } from "./env";
 import type { FormState } from "./form-state";
-import { acceptInvitation, createInvitation, deleteInvitation } from "./invitations";
+import { deliverInvitation } from "./invitation-delivery";
+import { acceptInvitation, createInvitation } from "./invitations";
 import { getMyProfile } from "./profile";
 import { countInvitation } from "./rate-limit";
 
@@ -35,17 +34,11 @@ export async function sendInvitation(_state: FormState, data: FormData): Promise
 
   const invitation = await createInvitation(user.id, email.data);
   if (invitation.status === "already-friends") return wrongEmail(t("errorAlreadyFriends"));
+  if (invitation.status === "blocked") return wrongEmail(t("errorBlocked"));
   if (invitation.status === "already-invited") return wrongEmail(t("errorAlreadyInvited"));
 
-  try {
-    const link = new URL(invitationPath(profile.language, invitation.token), env.BETTER_AUTH_URL).href;
-    await sendEmail({ to: email.data, ...invitationEmail(profile.language, user.name, link) });
-  } catch (error) {
-    // Without its email the invitation is useless, and it would block a second try.
-    await deleteInvitation(invitation.id);
-    console.error("Sending an invitation failed", error instanceof Error ? error.message : typeof error);
-    return { status: "error", message: t("errorNotSent"), values };
-  }
+  // It says "sent" even when the other person declined or blocked the sender.
+  deliverInvitation({ ...invitation, email: email.data }, profile.language, user.name);
   refresh();
   return { status: "done", message: t("sent", { email: email.data }) };
 }

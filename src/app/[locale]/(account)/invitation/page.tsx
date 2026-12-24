@@ -3,17 +3,19 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ActionButton } from "@/components/ActionButton";
 import { AuthForm, type Field } from "@/components/AuthForm";
 import { AuthHeading } from "@/components/AuthHeading";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { routing, type Locale } from "@/i18n/routing";
 import { signIn, signOut, signUp } from "@/lib/auth-actions";
 import { NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth-rules";
+import { blockInviterAction, declineInvitationAction } from "@/lib/friend-actions";
 import { acceptInvitationAction } from "@/lib/invitation-actions";
 import { findInvitation } from "@/lib/invitations";
 import { getCurrentUser } from "@/lib/session";
 
-type SearchParams = Promise<{ token?: string | string[] }>;
+type SearchParams = Promise<{ token?: string | string[]; answer?: string | string[] }>;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/invitation">): Promise<Metadata> {
   const { locale } = await params;
@@ -36,9 +38,11 @@ export default async function InvitationPage({ params, searchParams }: PageProps
 }
 
 async function Invitation({ locale, searchParams }: { locale: Locale; searchParams: SearchParams }) {
-  const { token } = await searchParams;
+  const { token, answer } = await searchParams;
   const t = await getTranslations({ locale, namespace: "Invitation" });
   const auth = await getTranslations({ locale, namespace: "Auth" });
+
+  if (answer === "declined") return <AuthHeading title={t("declinedTitle")} intro={t("declined")} />;
 
   const invitation = typeof token === "string" ? await findInvitation(token) : null;
   // One answer for expired, used and made-up links.
@@ -47,12 +51,23 @@ async function Invitation({ locale, searchParams }: { locale: Locale; searchPara
   const user = await getCurrentUser();
   const heading = <AuthHeading title={t("heading", { name: invitation.inviterName })} intro={t("intro")} />;
   const hidden = { locale, invitation: token };
+  const decline = (
+    <ActionButton action={declineInvitationAction} hidden={hidden}>
+      {t("decline")}
+    </ActionButton>
+  );
 
   if (user && user.email === invitation.email) {
     return (
       <>
         {heading}
         <AuthForm action={acceptInvitationAction} fields={[]} hidden={hidden} submitLabel={t("accept")} pendingLabel={auth("working")} />
+        <div className="flex flex-wrap gap-3">
+          {decline}
+          <ActionButton action={blockInviterAction} hidden={hidden} danger>
+            {t("block", { name: invitation.inviterName })}
+          </ActionButton>
+        </div>
       </>
     );
   }
@@ -126,6 +141,7 @@ async function Invitation({ locale, searchParams }: { locale: Locale; searchPara
           />
         </div>
       </details>
+      {decline}
     </>
   );
 }

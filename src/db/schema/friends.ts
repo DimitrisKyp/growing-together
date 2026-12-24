@@ -8,7 +8,7 @@ const userId = (name: string) =>
     .notNull()
     .references(() => users.id, { onDelete: "cascade" });
 
-// One row per invitation that is still waiting for an answer: accepting deletes it, so it works only once.
+// Accepting an invitation deletes it, so it works only once. The others are deleted after they expire.
 export const invitations = pgTable(
   "invitations",
   {
@@ -19,6 +19,10 @@ export const invitations = pgTable(
     // A hash of the token in the link. Whoever reads this table still can't open an invitation.
     tokenHash: text("token_hash").notNull().unique(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    // Declining is kept secret: to the sender it keeps looking open until it expires.
+    declinedAt: timestamp("declined_at", { withTimezone: true }),
+    // Kept, so that inviting again can't undo a "no".
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   table => [uniqueIndex("invitations_inviter_email_idx").on(table.inviterId, table.email), index("invitations_email_idx").on(table.email)],
@@ -36,5 +40,20 @@ export const friendships = pgTable(
     primaryKey({ columns: [table.userA, table.userB] }),
     index("friendships_user_b_idx").on(table.userB),
     check("friendships_order_check", sql`${table.userA} < ${table.userB}`),
+  ],
+).enableRLS();
+
+// Blocked people can't invite the one who blocked them, and are never told.
+export const blocks = pgTable(
+  "blocks",
+  {
+    blockerId: userId("blocker_id"),
+    blockedId: userId("blocked_id"),
+    createdAt: createdAt(),
+  },
+  table => [
+    primaryKey({ columns: [table.blockerId, table.blockedId] }),
+    index("blocks_blocked_id_idx").on(table.blockedId),
+    check("blocks_not_self_check", sql`${table.blockerId} <> ${table.blockedId}`),
   ],
 ).enableRLS();
