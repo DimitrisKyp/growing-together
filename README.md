@@ -81,6 +81,7 @@ curl -X POST -H "Authorization: Bearer YOUR-LOCAL-SECRET" http://localhost:3000/
 | `npm run lint` / `npm run typecheck` / `npm test` | The checks CI runs |
 | `npm run format` | Formats the code |
 | `npm run build` | Production build |
+| `npm run test:e2e` | Builds the app and tests it in a real browser: a nosy birthday person tries every page and action |
 | `npm run db:generate` | Writes a migration from changes in `src/db/schema` |
 | `npm run db:migrate` | Applies migrations to the **local** database; refuses any other |
 | `npm run db:migrate:production` | Applies migrations to **production**, using the address in `.env.production-db` |

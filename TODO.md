@@ -244,7 +244,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 3.9 Build the reveal for secret events: status change, notification, contributor list without amounts, confetti
 - [x] 3.10 Save the history summary on completion; build the history page
 - [x] 3.11 Build the hourly deletion job, with complete, postpone and cancel reminders to admins, and failure alerts
-- [ ] 3.12 Write the Playwright "nosy birthday person" test: try every page and endpoint in secret, open and self-organised events
+- [x] 3.12 Write the Playwright "nosy birthday person" test: try every page and endpoint in secret, open and self-organised events
 
 **Done when:** the nosy test passes. Every later phase must extend it.
 

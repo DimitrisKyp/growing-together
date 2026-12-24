@@ -53,3 +53,6 @@ jobs:
       - name: Tests (including missing translations)
         run: npm test
       - run: npm run build
+      # In a real browser, with the build from the step before.
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
