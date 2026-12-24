@@ -1,9 +1,9 @@
-import { sql } from "drizzle-orm";
 import { boolean, check, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { routing } from "@/i18n/routing";
 import { ROAST_LEVELS } from "@/lib/profile-rules";
 import { THEME_CHOICES } from "@/lib/theme";
 import { users } from "./auth";
+import { isDayOfYear } from "./checks";
 
 // What people tell us about themselves. The row is made at the end of onboarding, so having one means "ready to use
 // the app". It is separate from users, which belongs to Better Auth. The name stays there.
@@ -33,10 +33,6 @@ export const profiles = pgTable(
   },
   table => [
     // The form checks this too. Here it also holds for scripts and future code.
-    check(
-      "profiles_birthday_check",
-      sql`${table.birthMonth} between 1 and 12 and ${table.birthDay} between 1 and
-        case when ${table.birthMonth} = 2 then 29 when ${table.birthMonth} in (4, 6, 9, 11) then 30 else 31 end`,
-    ),
+    check("profiles_birthday_check", isDayOfYear(table.birthDay, table.birthMonth)),
   ],
 ).enableRLS();

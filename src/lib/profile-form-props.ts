@@ -2,6 +2,7 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { NAME_MAX_LENGTH } from "./auth-rules";
+import { monthOptions } from "./format-day";
 import { ROAST_LEVELS } from "./profile-rules";
 import { THEME_CHOICES } from "./theme";
 
@@ -9,7 +10,6 @@ import { THEME_CHOICES } from "./theme";
 export async function profileFormProps(locale: Locale) {
   const t = await getTranslations({ locale, namespace: "Profile" });
   const theme = await getTranslations({ locale, namespace: "Theme" });
-  const monthName = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
 
   return {
     locale,
@@ -26,7 +26,7 @@ export async function profileFormProps(locale: Locale) {
       submit: t("save"),
       pending: t("saving"),
     },
-    months: Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: monthName.format(Date.UTC(2000, i, 1)) })),
+    months: monthOptions(locale),
     roastLevels: ROAST_LEVELS.map(value => ({ value, label: t(`roast.${value}`), hint: t(`roastHint.${value}`) })),
     settings: {
       showBirthYear: t("showBirthYear"),

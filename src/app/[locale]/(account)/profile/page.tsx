@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AuthHeading } from "@/components/AuthHeading";
 import { ProfileForm } from "@/components/ProfileForm";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { getMyProfile } from "@/lib/profile";
 import { updateProfile } from "@/lib/profile-actions";
@@ -28,6 +28,11 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/profi
   return (
     <>
       <AuthHeading title={t("title")} intro={t("intro")} />
+      <p>
+        <Link href="/dates" className="font-bold text-accent underline">
+          {t("datesLink")}
+        </Link>
+      </p>
       <Suspense>
         <MyProfile locale={locale} />
       </Suspense>

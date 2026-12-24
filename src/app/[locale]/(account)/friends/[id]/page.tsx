@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { AuthHeading } from "@/components/AuthHeading";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { formatDay } from "@/lib/format-day";
 import { getFriendDetails } from "@/lib/friends";
 import { getCurrentUser } from "@/lib/session";
 
@@ -40,17 +41,8 @@ async function Friend({ params }: { params: Params }) {
   if (!friend) notFound();
 
   const t = await getTranslations({ locale, namespace: "Friend" });
-  const format = await getFormatter({ locale });
   const { birthday } = friend;
-  // UTC on both sides: a birthday must not move to the day before in another timezone.
-  const birthdayText =
-    birthday &&
-    format.dateTime(new Date(Date.UTC(birthday.year ?? 2000, birthday.month - 1, birthday.day)), {
-      day: "numeric",
-      month: "long",
-      year: birthday.year ? "numeric" : undefined,
-      timeZone: "UTC",
-    });
+  const birthdayText = birthday && formatDay(locale, birthday, birthday.year !== null);
 
   return (
     <>

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/welcome"
   return { title: t("welcomeTitle") };
 }
 
-// Onboarding: ProfileGate brings everyone here who is signed in without a profile.
+// Onboarding: the home page brings everyone here who is signed in without a profile.
 export default async function WelcomePage({ params }: PageProps<"/[locale]/welcome">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();

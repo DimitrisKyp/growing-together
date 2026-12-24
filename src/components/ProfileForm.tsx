@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef } from "react";
 import { IDLE, type FormState } from "@/lib/form-state";
 import { saveThemeChoice } from "@/lib/theme-choice";
+import { CONTROL, DayMonthFields } from "./DayMonthFields";
 
 type Option = { value: string; label: string; hint?: string };
 
@@ -27,9 +28,6 @@ type Props = {
     themes: Option[];
   };
 };
-
-const CONTROL = "min-h-11 rounded-lg border border-control bg-surface px-3 text-foreground aria-invalid:border-danger";
-const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
 export function ProfileForm({ action, locale, values: saved, text, nameMaxLength, months, roastLevels, settings }: Props) {
   // `attempt` counts answers from the server; see the key below.
@@ -89,30 +87,17 @@ export function ProfileForm({ action, locale, values: saved, text, nameMaxLength
           )}
         </div>
 
-        {/* Lists, not a date picker: scrolling a calendar back to 1987 is no fun, and the year is optional. */}
         <fieldset aria-describedby={`${id}-birthday-hint`}>
           <legend className="font-bold">{text.birthday}</legend>
           <div className="mt-1.5 grid grid-cols-[1fr_2fr_1fr] gap-3">
-            <label className="flex flex-col gap-1 text-sm">
-              {text.day}
-              <select name="birthDay" autoComplete="bday-day" required defaultValue={values.birthDay ?? ""} {...birthdayProps}>
-                <option value="">{text.choose}</option>
-                {DAYS.map(day => (
-                  <option key={day}>{day}</option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              {text.month}
-              <select name="birthMonth" autoComplete="bday-month" required defaultValue={values.birthMonth ?? ""} {...birthdayProps}>
-                <option value="">{text.choose}</option>
-                {months.map(month => (
-                  <option key={month.value} value={month.value}>
-                    {month.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <DayMonthFields
+              names={{ day: "birthDay", month: "birthMonth" }}
+              text={text}
+              months={months}
+              values={{ day: values.birthDay, month: values.birthMonth }}
+              errorId={birthdayError ? `${id}-birthday-error` : undefined}
+              birthday
+            />
             <label className="flex flex-col gap-1 text-sm">
               {text.year}
               <input

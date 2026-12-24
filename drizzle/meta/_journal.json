@@ -43,6 +43,13 @@
       "when": 1798114902487,
       "tag": "0005_hide_from_friend_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798115336839,
+      "tag": "0006_special_dates",
+      "breakpoints": true
     }
   ]
 }
