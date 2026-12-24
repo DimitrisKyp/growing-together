@@ -302,6 +302,18 @@
     "errorTooMany": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "errorGeneric": "Something went wrong on our side. Please try again."
   },
+  "ReminderMessage": {
+    "birthday": "birthday",
+    "nameDay": "name day",
+    "when": "{days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+    "line": "{name}: {what} {when}",
+    "lineWithAge": "{line} (turning {age})",
+    "titleMany": "{count} dates to remember",
+    "more": "{count, plural, one {And # more} other {And # more}}",
+    "adviceToday": "Say something nice. Or at least say something.",
+    "adviceLater": "Plenty of time to pretend you planned something.",
+    "email": "Hi!\n\n{lines}\n\n{advice}\n\nSee all your dates:\n{link}\n\nYou get this because you use Growing Together. Change your reminders here:\n{settings}\n\nGrowing Together"
+  },
   "Email": {
     "inviteSubject": "{name} invited you to Growing Together",
     "inviteText": "Hi!\n\n{name} invited you to Growing Together, a small app where friends plan birthdays together.\n\nOpen this link to answer:\n{link}\n\nIt works once, for 7 days, and only with this email address. If you don't know {name}, ignore this email and nothing will happen.\n\nGrowing Together",

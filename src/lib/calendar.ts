@@ -13,6 +13,10 @@ export function dayIn(timeZone: string, now: Date): Day {
   return { year: read("year"), month: read("month"), day: read("day") };
 }
 
+export function hourIn(timeZone: string, now: Date): number {
+  return Number(new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" }).format(now));
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Counted in UTC, where every day has 24 hours. In local time, the days when the clocks change don't.
 const dayNumber = ({ year, month, day }: Day) => Date.UTC(year, month - 1, day) / DAY_MS;

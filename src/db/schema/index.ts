@@ -7,3 +7,4 @@ export * from "./friends";
 export * from "./special-dates";
 export * from "./groups";
 export * from "./push-subscriptions";
+export * from "./reminders";

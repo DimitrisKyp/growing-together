@@ -3,7 +3,7 @@ import el from "../../messages/el.json";
 import en from "../../messages/en.json";
 import { routing, type Locale } from "@/i18n/routing";
 
-const MESSAGES = { en, el } satisfies Record<Locale, unknown>;
+export const MESSAGES = { en, el } satisfies Record<Locale, unknown>;
 
 // Better Auth's links end in ?callbackURL=/el/..., the page the person came from, so that page's language is
 // the email's language. A link we can't read falls back to the default language.

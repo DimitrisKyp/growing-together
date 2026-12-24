@@ -302,6 +302,18 @@
     "errorTooMany": "Πάρα πολλές προσπάθειες. Δοκίμασε ξανά σε {minutes, plural, one {# λεπτό} other {# λεπτά}}.",
     "errorGeneric": "Κάτι πήγε στραβά από τη μεριά μας. Δοκίμασε ξανά."
   },
+  "ReminderMessage": {
+    "birthday": "γενέθλια",
+    "nameDay": "ονομαστική εορτή",
+    "when": "{days, plural, =0 {σήμερα} =1 {αύριο} other {σε # ημέρες}}",
+    "line": "{name}: {what} {when}",
+    "lineWithAge": "{line} (κλείνει τα {age})",
+    "titleMany": "{count} ημερομηνίες να θυμάσαι",
+    "more": "{count, plural, one {Και # ακόμα} other {Και # ακόμα}}",
+    "adviceToday": "Πες κάτι ωραίο. Ή έστω πες κάτι.",
+    "adviceLater": "Προλαβαίνεις να κάνεις πως το είχες οργανώσει.",
+    "email": "Γεια!\n\n{lines}\n\n{advice}\n\nΔες όλες τις ημερομηνίες:\n{link}\n\nΤο λαμβάνεις επειδή χρησιμοποιείς το Growing Together. Άλλαξε τις υπενθυμίσεις σου εδώ:\n{settings}\n\nGrowing Together"
+  },
   "Email": {
     "inviteSubject": "Πρόσκληση στο Growing Together από: {name}",
     "inviteText": "Γεια!\n\nΈχεις πρόσκληση από: {name}. Το Growing Together είναι μια μικρή εφαρμογή όπου οι φίλοι οργανώνουν μαζί γενέθλια.\n\nΆνοιξε αυτόν τον σύνδεσμο για να απαντήσεις:\n{link}\n\nΙσχύει για μία φορά, για 7 ημέρες και μόνο με αυτή τη διεύθυνση email. Αν δεν ξέρεις ποιος σου το έστειλε, αγνόησε αυτό το email και δεν θα γίνει τίποτα.\n\nGrowing Together",

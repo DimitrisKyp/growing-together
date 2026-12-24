@@ -53,6 +53,11 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...VALID, VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: "" }).VAPID_PUBLIC_KEY).toBeUndefined();
   });
 
+  it("rejects a cron secret that is easy to guess, but not an empty line", () => {
+    expect(() => parseEnv({ ...VALID, CRON_SECRET: "secret" })).toThrow(/CRON_SECRET/);
+    expect(() => parseEnv({ ...VALID, CRON_SECRET: "" })).not.toThrow();
+  });
+
   it("refuses to print emails on Vercel, where the terminal is a shared log", () => {
     expect(() => parseEnv({ ...VALID, VERCEL: "1" })).toThrow(/EMAIL_TRANSPORT/);
   });

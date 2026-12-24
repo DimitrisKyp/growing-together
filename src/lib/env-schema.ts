@@ -33,6 +33,12 @@ const envSchema = z
     VAPID_PUBLIC_KEY: vapidKey(87),
     VAPID_PRIVATE_KEY: vapidKey(43),
 
+    // Lets our scheduler, and nobody else, start the reminder job. Without it, the job can't be started.
+    CRON_SECRET: z
+      .string()
+      .regex(/^(.{32,})?$/, "must be at least 32 characters (openssl rand -base64 32)")
+      .optional(),
+
     // Growing Together is invite-only: creating an account needs an invitation, unless this is "true".
     ALLOW_OPEN_SIGN_UP: z
       .enum(["true", "false"])
