@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, ne, notExists, or } from "drizzle-orm";
 import { db } from "@/db";
-import { blocks, friendships, invitations, profiles, users } from "@/db/schema";
+import { blocks, friendships, invitations, mutedFriends, profiles, users } from "@/db/schema";
 import { leaveEachOthersGroups } from "./groups";
 
 // Every function starts with the id of the person who is asking, from their session.
@@ -79,11 +79,19 @@ export function listBlocked(userId: string) {
     .orderBy(users.name);
 }
 
+// Also clears what each of them had set up about the other, so none of it comes back if they become friends again.
+async function endFriendship(tx: Pick<typeof db, "select" | "delete">, a: string, b: string) {
+  await tx.delete(friendships).where(isPair(a, b));
+  await leaveEachOthersGroups(tx, a, b);
+  await tx
+    .delete(mutedFriends)
+    .where(
+      or(and(eq(mutedFriends.userId, a), eq(mutedFriends.friendId, b)), and(eq(mutedFriends.userId, b), eq(mutedFriends.friendId, a))),
+    );
+}
+
 export async function removeFriend(userId: string, friendId: string) {
-  await db.transaction(async tx => {
-    await tx.delete(friendships).where(isPair(userId, friendId));
-    await leaveEachOthersGroups(tx, userId, friendId);
-  });
+  await db.transaction(tx => endFriendship(tx, userId, friendId));
 }
 
 // Ends the friendship and every open invitation between the two. The other person is not told: an invitation they
@@ -100,8 +108,7 @@ export async function blockPerson(userId: string, otherId: string) {
       .where(and(eq(invitations.inviterId, otherId), eq(invitations.email, emailOf(userId))));
     await tx.delete(invitations).where(and(eq(invitations.inviterId, userId), eq(invitations.email, emailOf(otherId))));
     await tx.insert(blocks).values({ blockerId: userId, blockedId: otherId }).onConflictDoNothing();
-    await tx.delete(friendships).where(isPair(userId, otherId));
-    await leaveEachOthersGroups(tx, userId, otherId);
+    await endFriendship(tx, userId, otherId);
   });
 }
 

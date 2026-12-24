@@ -129,7 +129,25 @@
   },
   "Reminders": {
     "title": "Reminders",
-    "intro": "So \"I forgot\" is never your excuse again."
+    "intro": "So \"I forgot\" is never your excuse again.",
+    "days": "When should we remind you?",
+    "daysBefore": "{days, plural, =0 {On the day} =1 {The day before} =7 {A week before} =14 {Two weeks before} other {# days before}}",
+    "channel": "How?",
+    "channels": { "push": "Notification", "email": "Email" },
+    "channelHints": {
+      "push": "On every device where you turn them on below. If there's none, we send an email.",
+      "email": "Slower, but harder to swipe away."
+    },
+    "muted": "No reminders about",
+    "mutedHint": "They won't be told. You'll still see their dates in the app.",
+    "paused": "Pause all reminders",
+    "pausedHint": "Nothing until you untick this. Forgetting is then entirely your fault.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. We'll nag you accordingly.",
+    "savedPaused": "Saved. Not a word from us until you change this.",
+    "errorDays": "Choose at least one, or pause all reminders below.",
+    "errorGeneric": "Something in the form isn't right. Reload the page and try again."
   },
   "Push": {
     "title": "Notifications on this device",

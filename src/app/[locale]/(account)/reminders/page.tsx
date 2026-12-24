@@ -5,10 +5,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AuthHeading } from "@/components/AuthHeading";
 import { PushSettings } from "@/components/PushSettings";
+import { ReminderForm } from "@/components/ReminderForm";
 import { redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { getMyProfile } from "@/lib/profile";
 import { getSubscribedEndpoint, pushPublicKey } from "@/lib/push";
+import { savePreferencesAction } from "@/lib/reminder-actions";
+import { getReminderPreferences } from "@/lib/reminder-preferences";
+import { DAYS_BEFORE_CHOICES, REMINDER_CHANNELS } from "@/lib/reminder-rules";
 import { getCurrentUser } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/reminders">): Promise<Metadata> {
@@ -39,6 +43,48 @@ async function Reminders({ locale }: { locale: Locale }) {
   if (!user) return redirect({ href: "/sign-in", locale });
   if (!(await getMyProfile())) return redirect({ href: "/welcome", locale });
 
+  return (
+    <>
+      <Preferences locale={locale} userId={user.id} />
+      <ThisDevice locale={locale} sessionId={user.sessionId} />
+    </>
+  );
+}
+
+async function Preferences({ locale, userId }: { locale: Locale; userId: string }) {
+  const t = await getTranslations({ locale, namespace: "Reminders" });
+  const { daysBefore, channel, paused, friends } = await getReminderPreferences(userId);
+  return (
+    <ReminderForm
+      action={savePreferencesAction}
+      locale={locale}
+      values={{
+        daysBefore: daysBefore.join(),
+        channel,
+        paused: paused ? "on" : "",
+        mutedFriends: friends
+          .filter(friend => friend.isMuted)
+          .map(friend => friend.id)
+          .join(),
+      }}
+      days={DAYS_BEFORE_CHOICES.map(day => ({ value: String(day), label: t("daysBefore", { days: day }) }))}
+      channels={REMINDER_CHANNELS.map(value => ({ value, label: t(`channels.${value}`), hint: t(`channelHints.${value}`) }))}
+      friends={friends.map(friend => ({ value: friend.id, label: friend.name }))}
+      text={{
+        days: t("days"),
+        channel: t("channel"),
+        paused: t("paused"),
+        pausedHint: t("pausedHint"),
+        muted: t("muted"),
+        mutedHint: t("mutedHint"),
+        submit: t("save"),
+        pending: t("saving"),
+      }}
+    />
+  );
+}
+
+async function ThisDevice({ locale, sessionId }: { locale: Locale; sessionId: string }) {
   const t = await getTranslations({ locale, namespace: "Push" });
   return (
     <section className="flex flex-col gap-3">
@@ -47,7 +93,7 @@ async function Reminders({ locale }: { locale: Locale }) {
         <PushSettings
           locale={locale}
           publicKey={pushPublicKey}
-          savedEndpoint={await getSubscribedEndpoint(user.sessionId)}
+          savedEndpoint={await getSubscribedEndpoint(sessionId)}
           text={{
             loading: t("loading"),
             on: t("on"),

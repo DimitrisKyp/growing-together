@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import * as schema from "@/db/schema";
 import { hasJobSecret } from "@/lib/job-secret";
 import { reminderMessage } from "@/lib/reminder-message";
+import { preferencesInput, readPreferencesForm } from "@/lib/reminder-rules";
 import { openTestDatabase } from "./test-database";
 
 const test = vi.hoisted(() => ({ db: undefined as unknown, email: vi.fn(), push: vi.fn() }));
@@ -46,8 +47,51 @@ describe("the message", () => {
   });
 });
 
+describe("the preferences form", () => {
+  const parse = (entries: [string, string][]) => {
+    const data = new FormData();
+    for (const [name, value] of entries) data.append(name, value);
+    return preferencesInput.safeParse(readPreferencesForm(data));
+  };
+
+  it("reads several days, in order, and drops ones we don't offer", () => {
+    expect(
+      parse([
+        ["daysBefore", "7"],
+        ["daysBefore", "0"],
+        ["daysBefore", "365"],
+        ["channel", "email"],
+      ]).data,
+    ).toEqual({ daysBefore: [0, 7], channel: "email", paused: false, mutedFriends: [] });
+  });
+
+  it("needs a day, unless everything is paused, and a known channel", () => {
+    expect(parse([["channel", "email"]]).error?.issues[0].path).toEqual(["daysBefore"]);
+    expect(
+      parse([
+        ["channel", "email"],
+        ["paused", "on"],
+      ]).data,
+    ).toMatchObject({ daysBefore: [], paused: true });
+    expect(
+      parse([
+        ["daysBefore", "365"],
+        ["channel", "email"],
+      ]).success,
+    ).toBe(false);
+    expect(
+      parse([
+        ["daysBefore", "0"],
+        ["channel", "pigeon"],
+      ]).success,
+    ).toBe(false);
+  });
+});
+
 describe("the job", () => {
   let database: Awaited<ReturnType<typeof openTestDatabase>>;
+  let preferences: typeof import("@/lib/reminder-preferences");
+  let friends: typeof import("@/lib/friends");
   let sendReminders: (typeof import("@/lib/reminders"))["sendReminders"];
   let ann: string;
   let bob: string;
@@ -59,6 +103,8 @@ describe("the job", () => {
     database = await openTestDatabase();
     test.db = database.db;
     ({ sendReminders } = await import("@/lib/reminders"));
+    preferences = await import("@/lib/reminder-preferences");
+    friends = await import("@/lib/friends");
   }, 60_000);
   afterAll(() => database?.close());
 
@@ -139,6 +185,47 @@ describe("the job", () => {
     });
     expect(await sendReminders(morning)).toMatchObject({ sent: 1, failed: 1 });
     log.mockRestore();
+  });
+
+  const PREFERENCES = { daysBefore: [0, 7], channel: "push", paused: false, mutedFriends: [] as string[] } satisfies Parameters<
+    typeof preferences.saveReminderPreferences
+  >[1];
+
+  it("follows the chosen days", async () => {
+    await preferences.saveReminderPreferences(ann, { ...PREFERENCES, daysBefore: [1, 3] });
+    for (const day of [17, 21, 23, 24]) await sendReminders(new Date(`2026-12-${day}T08:00:00Z`));
+    expect(emails()).toEqual(["ann@example.com | Bob: birthday in 3 days", "ann@example.com | Bob: birthday tomorrow"]);
+  });
+
+  it("sends only email to those who chose it", async () => {
+    test.push.mockResolvedValue(1);
+    await preferences.saveReminderPreferences(ann, { ...PREFERENCES, channel: "email" });
+    expect(await sendReminders(morning)).toMatchObject({ sent: 1 });
+    expect(test.push).not.toHaveBeenCalled();
+    expect(test.email).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing while paused, or about a muted friend", async () => {
+    await preferences.saveReminderPreferences(ann, { ...PREFERENCES, paused: true });
+    expect(await sendReminders(morning)).toMatchObject({ sent: 0 });
+    await preferences.saveReminderPreferences(ann, { ...PREFERENCES, mutedFriends: [bob] });
+    expect(await sendReminders(morning)).toMatchObject({ sent: 0 });
+    await preferences.saveReminderPreferences(ann, PREFERENCES);
+    expect(await sendReminders(morning)).toMatchObject({ sent: 1 });
+  });
+
+  it("keeps everybody's preferences apart, mutes only friends, and forgets it when a friendship ends", async () => {
+    const [eve] = await database.db.insert(schema.users).values({ name: "Eve", email: "eve@example.com" }).returning();
+    await preferences.saveReminderPreferences(ann, { ...PREFERENCES, channel: "email", mutedFriends: [bob, eve.id, ann] });
+    expect(await database.db.select().from(schema.mutedFriends)).toEqual([{ userId: ann, friendId: bob }]);
+    expect(await preferences.getReminderPreferences(bob)).toEqual({
+      daysBefore: [0, 7],
+      channel: "push",
+      paused: false,
+      friends: [{ id: ann, name: "Ann", isMuted: false }],
+    });
+    await friends.removeFriend(bob, ann);
+    expect(await database.db.select().from(schema.mutedFriends)).toEqual([]);
   });
 
   it("deletes old rows", async () => {
