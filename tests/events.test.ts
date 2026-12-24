@@ -115,6 +115,8 @@ describe("events", () => {
       day: { year: 2026, month: 12, day: 31 },
       daysAway: 7,
       canInvite: true,
+      canManage: true,
+      canLeave: false,
       celebrants: [{ name: "Bob", isMe: false }],
       members: [{ name: "Ann", role: "admin", rsvp: "going", isMe: true }],
       canAnswer: true,
@@ -130,7 +132,7 @@ describe("events", () => {
       expect(await lib.listEvents(person, now)).toEqual([]);
     }
     // The reveal.
-    await database.db.update(schema.events).set({ stage: "completed" });
+    await database.db.update(schema.events).set({ stage: "completed", completedAt: now });
     expect(await titles(bob)).toEqual(["Party"]);
     expect((await lib.getEvent(eve, id, now))?.members).toEqual([{ name: "Ann", role: "admin", rsvp: "going", isMe: false }]);
     expect(await lib.getEvent(zoe, id, now)).toBeNull();

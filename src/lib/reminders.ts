@@ -3,9 +3,8 @@ import { and, eq, gte, isNotNull, isNull, lt, notExists, or, sql } from "drizzle
 import { db } from "@/db";
 import { mutedFriends, profiles, reminderDeliveries, reminderPreferences, users } from "@/db/schema";
 import { dayIn, formatIsoDay, hourIn } from "./calendar";
-import { sendEmail } from "./email";
 import { env } from "./env";
-import { sendPush } from "./push";
+import { notify } from "./notify";
 import { reminderMessage, type ReminderDate } from "./reminder-message";
 import { DEFAULT_PREFERENCES, FIRST_HOUR, LAST_HOUR } from "./reminder-rules";
 import { listUpcoming } from "./special-dates";
@@ -51,9 +50,7 @@ async function findDue(person: Person, timeZone: string, now: Date): Promise<Rem
 async function deliver(person: Person, dates: ReminderDate[]) {
   const { push, email } = reminderMessage(person.language, dates, env.BETTER_AUTH_URL);
   const { channel } = person.preferences ?? DEFAULT_PREFERENCES;
-  // Without a device that takes notifications, it becomes an email.
-  if (channel === "push" && (await sendPush({ userId: person.id }, push)) > 0) return;
-  await sendEmail({ to: person.email, ...email });
+  await notify({ userId: person.id, email: person.email, channel }, { push, email });
 }
 
 // Sends everybody the reminders of their day. Safe to run at any time and as often as you like.

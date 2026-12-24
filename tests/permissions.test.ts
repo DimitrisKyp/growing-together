@@ -20,6 +20,7 @@ describe("people who are not the birthday person", () => {
   const table: Record<Exclude<EventAction, "viewHistory">, [admin: boolean, member: boolean, outsider: boolean]> = {
     view: [Y, Y, n],
     answer: [Y, Y, n],
+    leave: [Y, Y, n],
     viewChecklist: [Y, Y, n],
     viewSurpriseTasks: [Y, Y, n],
     changeChecklist: [Y, Y, n],
@@ -60,6 +61,7 @@ describe("the birthday person", () => {
   const table: Record<Exclude<EventAction, "viewHistory">, Row> = {
     view: [n, Y, Y, Y],
     answer: [n, n, Y, Y],
+    leave: [n, n, n, n],
     viewChecklist: [n, n, Y, Y],
     viewSurpriseTasks: [n, n, n, n],
     changeChecklist: [n, n, Y, Y],
@@ -116,7 +118,7 @@ describe("whatever the combination", () => {
     for (const { viewer, state } of all) {
       if (!state.albumOpen) expect(can(viewer, "usePhotos", state)).toBe(false);
       if (state.stage === "planning") continue;
-      for (const action of ["changeStage", "answer", "changeChecklist"] as const) expect(can(viewer, action, state)).toBe(false);
+      for (const action of ["changeStage", "answer", "leave", "changeChecklist"] as const) expect(can(viewer, action, state)).toBe(false);
     }
   });
 

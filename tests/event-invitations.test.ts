@@ -113,7 +113,7 @@ it("is only for admins, and only while the event is being planned", async () => 
     expect(await lib.getInvitePage(person, id)).toBeNull();
     expect(await lib.inviteToEvent(person, id, [zoe, max])).toBeNull();
   }
-  await database.db.update(schema.events).set({ stage: "completed" });
+  await database.db.update(schema.events).set({ stage: "completed", completedAt: new Date() });
   expect(await lib.inviteToEvent(ann, id, [zoe])).toBeNull();
 });
 

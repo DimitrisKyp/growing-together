@@ -43,7 +43,7 @@ async function create(visibility: "secret" | "open", celebrant = bob) {
 const tasks = async (userId: string, eventId: string) => (await lib.getChecklist(userId, eventId))?.tasks;
 const titles = async (userId: string, eventId: string) => (await tasks(userId, eventId))?.map(task => task.title);
 const idOf = async (eventId: string, title: string) => (await tasks(eve, eventId))?.find(task => task.title === title)?.id as string;
-const finish = () => database.db.update(schema.events).set({ stage: "completed" });
+const finish = () => database.db.update(schema.events).set({ stage: "completed", completedAt: new Date() });
 
 it("shows hidden tasks to everyone except the celebrant", async () => {
   const id = await create("open");

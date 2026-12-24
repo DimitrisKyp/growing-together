@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatDay } from "@/lib/format-day";
 import { listUpcoming } from "@/lib/special-dates";
+import { EventNotices } from "./EventNotices";
 import { MyEvents } from "./MyEvents";
 
 const SHOWN = 12;
@@ -20,6 +21,7 @@ export async function UpcomingDates({ locale, userId, timeZone }: { locale: Loca
         <p className="mt-2 text-muted">{alone ? t("introAlone") : t("intro")}</p>
       </div>
 
+      <EventNotices locale={locale} userId={userId} />
       <MyEvents locale={locale} userId={userId} />
 
       <h2 className="text-xl font-bold">{t("datesTitle")}</h2>

@@ -6,6 +6,7 @@ export const EVENT_ACTIONS = [
   "view",
   // Say whether they are coming.
   "answer",
+  "leave",
   "viewChecklist",
   // Tasks that are hidden from the celebrants.
   "viewSurpriseTasks",
@@ -57,6 +58,9 @@ export function can(viewer: Viewer, action: EventAction, event: EventState): boo
   if (viewer.role === null) return false;
   const isAdmin = viewer.role === "admin";
   switch (action) {
+    // The event is for the celebrants, so they can't walk out on it.
+    case "leave":
+      return !viewer.isCelebrant && event.stage === "planning";
     case "answer":
     case "changeChecklist":
       return event.stage === "planning";

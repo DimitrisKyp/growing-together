@@ -244,6 +244,11 @@
     "memberRsvp": { "going": "Coming", "maybe": "Maybe", "not_going": "Can't make it", "none": "No answer yet" },
     "rsvpCount": "{going} coming{maybe, plural, =0 {} other {, {maybe} maybe}}",
     "invite": "Invite people",
+    "manage": "Manage the event",
+    "overdue": "The day has passed. Did it happen?",
+    "leave": "Leave the event",
+    "leaveHint": "You won't see it any more. If you're the only admin, whoever joined first takes over.",
+    "leaveConfirm": "Yes, leave",
     "invitedBy": "{name} invited you",
     "secretInvitation": "A secret event",
     "admin": "Admin",
@@ -271,6 +276,51 @@
     "deleted": "Task deleted. One less thing to forget.",
     "errorTitle": "Say what needs doing, in up to {max} characters.",
     "errorTooMany": "{max} tasks is the limit. This is a party, not a moon landing."
+  },
+  "EventManage": {
+    "title": "Manage the event",
+    "completeTitle": "Did it happen?",
+    "completeSecret": "Completing reveals everything to {names}: the event, the cake, the photos and who helped. The chat, gifts and money stay hidden. There's no way back.",
+    "completeOpen": "Completing starts the clean-up: 24 hours later everything is deleted, except a short summary.",
+    "completeLater": "You can complete it from the day of the event.",
+    "complete": "Yes, it's done",
+    "completeAndReveal": "It's done, reveal it",
+    "dayTitle": "Another day?",
+    "newDay": "New date",
+    "dayHint": "Everyone hears about it and answers again.",
+    "changeDay": "Change the date",
+    "saving": "Saving…",
+    "peopleTitle": "People",
+    "peopleHint": "Admins can invite, remove and do everything on this page. There is always at least one.",
+    "change": "Change",
+    "changeLabel": "Change: {name}",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove as admin",
+    "remove": "Remove from the event",
+    "cancel": "Cancel the event",
+    "cancelHint": "It disappears for everyone at once, and nothing is kept. The people who take part are told.",
+    "cancelConfirm": "Yes, cancel it",
+    "back": "Back to the event",
+    "errorDay": "Choose a day from today on, within the next two years.",
+    "errorSameDay": "That's the date it already has.",
+    "notice": {
+      "adminAdded": "They're an admin now. With great power comes a lot of balloons.",
+      "adminRemoved": "They're no longer an admin.",
+      "lastAdmin": "An event needs at least one admin. Make somebody else an admin first.",
+      "removed": "They're out, and weren't told.",
+      "dayChanged": "The date has changed, and everyone hears about it.",
+      "tooMany": "That's a lot of changes for one day. Try again tomorrow."
+    }
+  },
+  "EventNotice": {
+    "title": "News",
+    "made_admin": "You're now an admin of this event. No refunds.",
+    "postponed": "It has a new date. Can you still come?",
+    "cancelled": "It was cancelled. Return the balloons.",
+    "completed": "It's done. In 24 hours everything about it is deleted.",
+    "revealed": "Surprise! This was going on behind your back.",
+    "overdue": "The day has passed. Did it happen? If nobody answers, it's deleted a week after its date.",
+    "dismiss": "Got it"
   },
   "EventInvite": {
     "title": "Invite people",
@@ -445,6 +495,19 @@
     "errorSignUpClosed": "Growing Together is invite-only for now. Ask a friend for an invitation.",
     "errorTooMany": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "errorGeneric": "Something went wrong on our side. Please try again."
+  },
+  "EventNoticeMessage": {
+    "title": {
+      "made_admin": "You're in charge of an event",
+      "postponed": "An event has a new date",
+      "cancelled": "An event was cancelled",
+      "completed": "An event is done",
+      "revealed": "Surprise!",
+      "overdue": "Did the event happen?"
+    },
+    "body": "Open the app when nobody is looking over your shoulder.",
+    "bodyRevealed": "Something was going on behind your back. Come and see.",
+    "email": "Hi!\n\n{title}\n\n{body}\n{link}\n\nGrowing Together"
   },
   "EventInvitationMessage": {
     "title": "{name} sent you an invitation",

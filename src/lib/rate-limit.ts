@@ -57,6 +57,10 @@ export async function countInvitation(db: Database, secret: string, userId: stri
 export const countEventInvitation = (db: Database, secret: string, userId: string) =>
   countAttempt(db, hashKey(secret, ["event-invitation", "sender", userId]), { max: 30, seconds: 24 * HOUR });
 
+// Changes that send a notification to somebody, such as a new date.
+export const countEventChange = (db: Database, secret: string, userId: string) =>
+  countAttempt(db, hashKey(secret, ["event-change", userId]), { max: 30, seconds: 24 * HOUR });
+
 // How many messages about them one person gets, from all senders together. The sender isn't told when it is too many:
 // the invitation is still on the other person's home page.
 export const countEventInvitationMessage = (db: Database, secret: string, userId: string) =>

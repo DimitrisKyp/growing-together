@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, eq, inArray, ne, or } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
 import { eventPeople, events, users } from "@/db/schema";
 import { dayIn, daysBetween, parseDay, type Day } from "./calendar";
@@ -7,12 +7,12 @@ import { MAX_ACTIVE_EVENTS, type NewEvent } from "./event-rules";
 import { selectFriends } from "./friends";
 import { can, type EventAction, type EventState, type Viewer } from "./permissions";
 
-// Reads the event tables, together with event-invitations.ts and event-tasks.ts. Every function starts with the id of the person who is asking, from their
-// session, and nothing leaves here without a yes from can().
+// Reads the event tables, together with the other files that eslint.config.mjs names. Every function starts with the id of
+// the person who is asking, from their session, and nothing leaves here without a yes from can().
 
 type EventRow = typeof events.$inferSelect;
 
-function toDay(value: string): Day {
+export function toDay(value: string): Day {
   const day = parseDay(value);
   if (!day) throw new Error("An event has an impossible day");
   return day;
@@ -26,14 +26,23 @@ const stateOf = (event: EventRow, now: Date): EventState => ({
   albumOpen: daysAwayOf(event, now) <= 1,
 });
 
+// Past its deadline an event is gone, also when the job that deletes it hasn't run yet. This includes cancelled ones.
+export const isAlive = (now: Date) => gt(events.purgeAt, now);
+
 // The event, if this person may do this with it. Null is the only other answer: "you may not" would already tell the
 // celebrant that there is something to find.
-export async function findEvent(userId: string, eventId: string, action: EventAction, now = new Date()) {
-  const [row] = await db
+export async function findEvent(
+  userId: string,
+  eventId: string,
+  action: EventAction,
+  now = new Date(),
+  from: Pick<typeof db, "select"> = db,
+) {
+  const [row] = await from
     .select({ event: events, role: eventPeople.role, isCelebrant: eventPeople.isCelebrant })
     .from(events)
     .innerJoin(eventPeople, and(eq(eventPeople.eventId, events.id), eq(eventPeople.userId, userId)))
-    .where(eq(events.id, eventId));
+    .where(and(eq(events.id, eventId), isAlive(now)));
   if (!row) return null;
   const viewer: Viewer = { role: row.role, isCelebrant: row.isCelebrant };
   const may = (other: EventAction) => can(viewer, other, stateOf(row.event, now));
@@ -58,6 +67,8 @@ export async function getEvent(userId: string, eventId: string, now = new Date()
     stage,
     day: toDay(day),
     daysAway: daysAwayOf(found.event, now),
+    canManage: found.may("changeStage"),
+    canLeave: found.may("leave") && people.filter(person => person.role).length > 1,
     canInvite: stage === "planning" && found.may("manageMembers"),
     celebrants: people.filter(person => person.isCelebrant).map(({ id, name }) => ({ name, isMe: id === userId })),
     // Without the celebrants of a secret event: they have no role.
@@ -75,7 +86,7 @@ export async function listEvents(userId: string, now = new Date()) {
     .where(
       and(
         eq(eventPeople.userId, userId),
-        ne(events.stage, "cancelled"),
+        isAlive(now),
         // A secret event never leaves the database for its celebrant. can() below would stop it too.
         or(eq(eventPeople.isCelebrant, false), eq(events.visibility, "open"), eq(events.stage, "completed")),
       ),
@@ -114,7 +125,7 @@ export async function createEvent(userId: string, { celebrants, ...input }: NewE
     .select({ total: count() })
     .from(eventPeople)
     .innerJoin(events, eq(events.id, eventPeople.eventId))
-    .where(and(eq(eventPeople.userId, userId), eq(eventPeople.role, "admin"), eq(events.stage, "planning")));
+    .where(and(eq(eventPeople.userId, userId), eq(eventPeople.role, "admin"), eq(events.stage, "planning"), isAlive(new Date())));
   if (active.total >= MAX_ACTIVE_EVENTS) return { status: "too-many" as const };
 
   return db.transaction(async tx => {

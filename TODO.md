@@ -22,7 +22,7 @@ Each event has its own temporary group chats, so nobody collects dozens of dead 
 | Two chats | Open and self-organised events have a **main chat** for everyone and a **backstage chat** for everyone except the birthday person, for gifts and surprises. Secret events have only the backstage chat. |
 | Reveal (secret only) | When an admin completes the event, the birthday person sees the event details, cake, photos and a list of who contributed, without amounts. They never see the chat, gifts, budget or expenses. |
 | Admins | The creator is the first admin. Admins can add other admins or hand over the role. They stay admins until the event is deleted. |
-| Postpone or cancel | Admins can do either at any time before completion. Postponing moves the deletion date too. |
+| Postpone or cancel | Admins can do either at any time before completion. Postponing moves the deletion date too, and everyone answers again. |
 | Deletion | Chat, photos and planning data are deleted 24 hours after completion, or 7 days after the event date if nobody completes, postpones or cancels it. Members can chat until then. |
 | History | A small text summary stays: title, date, birthday person, contributors and venue name. Only people who took part can see it. |
 | Unpaid debts | Only unpaid balances survive the deletion, until settled or for at most 30 days, with reminders. |
@@ -104,6 +104,7 @@ All rules live in one pure function, `can(user, action, resource)`:
 | See gifts, budget and expenses | Yes | Yes | No |
 | See and upload photos, while the album is open | Yes | Yes | No |
 | Answer whether they're coming; use the checklist, with hidden tasks | Yes | Yes | No |
+| Leave, while it is being planned | Yes | Yes | No |
 | Invite or remove members, manage admins | Yes | No | No |
 | Remove other people's photos and messages | Yes | No | No |
 | Complete, postpone or cancel, before completion | Yes | No | No |
@@ -147,7 +148,7 @@ For a secret event, a person with a pending invitation sees only who invited the
 | Planning | Event created | Members chat and plan. In a secret event, nothing is visible to the birthday person. |
 | Postponed | An admin picks a new date | The event stays in planning. The album opening, reminders and deletion date move with it, and everyone who knows about the event is notified. |
 | Album opens | One day before the event date | Members can add "making of" photos, with a warning that the birthday person will see them. |
-| Completed | An admin confirms | The history summary is saved and a 24-hour countdown starts. In a secret event, the birthday person gets the reveal. Admins stay, but can no longer postpone or cancel. |
+| Completed | An admin confirms, from the day of the event on | The history summary is saved and a 24-hour countdown starts. In a secret event, the birthday person gets the reveal. Admins stay, but can no longer postpone or cancel. |
 | Deleted | `purge_at` is reached | Everything except the history summary and unpaid balances is deleted, including admin roles. |
 
 If nobody completes the event, admins get reminders with three buttons: complete, postpone or cancel. With no answer, it is deleted 7 days after the event date. A cancelled event is deleted too. Neither is revealed or saved in history. Unpaid balances still survive.
@@ -238,8 +239,8 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 - [x] 3.4 Add a database constraint: the birthday person can never be an admin of a secret event
 - [x] 3.5 Build the event page, RSVP and planning checklist
 - [x] 3.6 Invite friends and friends of friends; show neutral details until they accept
-- [ ] 3.7 Add admin actions: remove members, add or remove admins, postpone, cancel, complete
-- [ ] 3.8 Keep at least one admin until the event is deleted, including when an admin leaves or deletes their account
+- [x] 3.7 Add admin actions: remove members, add or remove admins, postpone, cancel, complete
+- [x] 3.8 Keep at least one admin until the event is deleted, including when an admin leaves or deletes their account (a database trigger: whoever joined first takes over, the birthday person only if nobody else is left)
 - [ ] 3.9 Build the reveal for secret events: status change, notification, contributor list without amounts, confetti
 - [ ] 3.10 Save the history summary on completion; build the history page
 - [ ] 3.11 Build the hourly deletion job, with complete, postpone and cancel reminders to admins, and failure alerts

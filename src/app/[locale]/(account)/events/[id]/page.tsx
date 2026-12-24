@@ -4,11 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { ActionButton } from "@/components/ActionButton";
 import { AuthHeading } from "@/components/AuthHeading";
 import { Checklist } from "@/components/Checklist";
 import { RsvpButtons } from "@/components/RsvpButtons";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { leaveEventAction } from "@/lib/event-change-actions";
 import { RSVPS } from "@/lib/event-rules";
 import { saveRsvpAction } from "@/lib/event-task-actions";
 import { getChecklist } from "@/lib/event-tasks";
@@ -65,6 +67,14 @@ async function Event({ params, searchParams }: Props) {
           {event.daysAway < 0 ? t("daysAgo", { days: -event.daysAway }) : t("daysAway", { days: event.daysAway })}
         </span>
       </p>
+      {event.canManage && (
+        <p className={event.daysAway < 0 ? "rounded-2xl border border-accent bg-surface p-4" : undefined}>
+          {event.daysAway < 0 && <span className="mb-1 block font-bold">{t("overdue")}</span>}
+          <Link href={`/events/${id}/manage`} className="font-bold text-accent underline">
+            {t("manage")}
+          </Link>
+        </p>
+      )}
       {event.canAnswer && (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold">{t("rsvpTitle")}</h2>
@@ -117,6 +127,15 @@ async function Event({ params, searchParams }: Props) {
           names={names}
           deleted={typeof deleted === "string" ? deleted : undefined}
         />
+      )}
+      {event.canLeave && (
+        <details>
+          <summary className="min-h-6 cursor-pointer text-sm text-muted">{t("leave")}</summary>
+          <p className="mt-2 mb-3 text-sm text-muted">{t("leaveHint")}</p>
+          <ActionButton action={leaveEventAction} hidden={{ locale, eventId: id }} danger>
+            {t("leaveConfirm")}
+          </ActionButton>
+        </details>
       )}
       <p>
         <Link href="/" className="font-bold text-accent underline">

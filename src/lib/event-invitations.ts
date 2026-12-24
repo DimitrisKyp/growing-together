@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { eventInvitations, eventPeople, events, profiles, reminderPreferences, users } from "@/db/schema";
 import { parseDay, type Day } from "./calendar";
 import type { Occasion } from "./event-rules";
-import { findEvent } from "./events";
+import { findEvent, isAlive } from "./events";
 import { blockBetween, listInvitable } from "./friends";
 import { listGroupMembers } from "./groups";
 import { DEFAULT_PREFERENCES } from "./reminder-rules";
@@ -116,7 +116,7 @@ const selectReceived = (from: Pick<typeof db, "select"> = db) =>
   from
     .select({ invitation: eventInvitations, inviter: users.name, event: events })
     .from(eventInvitations)
-    .innerJoin(events, and(eq(events.id, eventInvitations.eventId), eq(events.stage, "planning")))
+    .innerJoin(events, and(eq(events.id, eventInvitations.eventId), eq(events.stage, "planning"), isAlive(new Date())))
     .innerJoin(users, eq(users.id, eventInvitations.inviterId))
     .$dynamic();
 const isMine = (userId: string) =>

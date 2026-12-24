@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, foreignKey, index, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
-import { EVENT_VISIBILITIES, OCCASIONS, RSVPS } from "@/lib/event-rules";
+import { boolean, check, date, foreignKey, index, pgTable, primaryKey, smallint, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { EVENT_VISIBILITIES, NOTICE_KINDS, OCCASIONS, RSVPS } from "@/lib/event-rules";
 import { users } from "./auth";
 
 // Only the src/lib/event*.ts files that eslint.config.mjs names may read these tables, because they ask can() every time.
@@ -19,10 +19,24 @@ export const events = pgTable(
     day: date("day", { mode: "string" }).notNull(),
     // The creator's. It decides when that day starts, for everyone in the event.
     timeZone: text("time_zone").notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    // When everything about the event is deleted: 24 hours after it is completed, or when the seventh day after its date is
+    // over. Postgres works it out, so it can't be forgotten when an event is postponed. From then on nobody can read the
+    // event, even if the job that deletes it is late.
+    purgeAt: timestamp("purge_at", { withTimezone: true })
+      .notNull()
+      .generatedAlwaysAs(
+        // The detour through UTC is needed: Postgres only accepts calculations that give the same answer in every time zone.
+        sql`case stage when 'completed' then (completed_at at time zone 'UTC' + interval '24 hours') at time zone 'UTC' when 'cancelled' then '-infinity'::timestamptz else (day + 8)::timestamp at time zone time_zone end`,
+      ),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  // For the foreign key below.
-  table => [unique("events_id_visibility_unique").on(table.id, table.visibility)],
+  table => [
+    // For the foreign key below.
+    unique("events_id_visibility_unique").on(table.id, table.visibility),
+    index("events_purge_at_idx").on(table.purgeAt),
+    check("events_completed_check", sql`(${table.stage} = 'completed') = (${table.completedAt} is not null)`),
+  ],
 ).enableRLS();
 
 // Everybody who has something to do with an event, including the celebrants: the people it is for. There can be more than
@@ -108,4 +122,26 @@ export const eventTasks = pgTable(
     index("event_tasks_created_by_idx").on(table.createdBy),
     index("event_tasks_assignee_id_idx").on(table.assigneeId),
   ],
+).enableRLS();
+
+// News about an event. Written in the same transaction as the change itself, so one can't happen without the other, and
+// sent afterwards; the hourly job tries again what failed. The home page shows the same rows until they are dismissed.
+export const eventNotices = pgTable(
+  "event_notices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // Not a foreign key, and with a copy of the title: "it was cancelled" has to outlive the event.
+    eventId: uuid("event_id").notNull(),
+    title: text("title").notNull(),
+    kind: text("kind", { enum: NOTICE_KINDS }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    attempts: smallint("attempts").notNull().default(0),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+  },
+  table => [index("event_notices_user_id_idx").on(table.userId), index("event_notices_event_id_idx").on(table.eventId)],
 ).enableRLS();
