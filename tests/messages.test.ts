@@ -11,8 +11,9 @@ function flatten(messages: Messages, prefix = ""): [string, string][] {
 }
 
 const load = (locale: string) => new Map(flatten(JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"))));
-// The names in "{name}" and "{count, plural, ...}".
-const placeholders = (text = "") => [...new Set([...text.matchAll(/\{\s*(\w+)\s*[,}]/g)].map(match => match[1]))].sort();
+// The names in "{name}" and "{count, plural, ...}". Not the texts inside a plural, such as "=1 {Tomorrow}".
+const placeholders = (text = "") =>
+  [...new Set([...text.matchAll(/(?<!(?:=\d+|zero|one|two|few|many|other)\s*)\{\s*(\w+)\s*[,}]/g)].map(match => match[1]))].sort();
 
 const source = load(routing.defaultLocale);
 

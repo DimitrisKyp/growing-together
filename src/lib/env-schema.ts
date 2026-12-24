@@ -2,6 +2,14 @@ import { z } from "zod";
 
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgresql:// address" });
 
+// An empty line, as in a copied .env.example, is the same as none.
+const vapidKey = (length: number) =>
+  z
+    .string()
+    .regex(new RegExp(`^([\\w-]{${length}})?$`), "must be a key from: npx web-push generate-vapid-keys")
+    .transform(value => value || undefined)
+    .optional();
+
 const envSchema = z
   .object({
     DATABASE_URL: postgresUrl,
@@ -16,7 +24,22 @@ const envSchema = z
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
 
-    // Growing Together is invite-only. Until invitations exist (task 1.6), sign-up is closed unless this is "true".
+    // Google sign-in. Without them the button is hidden and everything else works.
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
+
+    // Signs push notifications (npx web-push generate-vapid-keys). Without them, reminders go by email only.
+    // Changing them later turns notifications off on every device.
+    VAPID_PUBLIC_KEY: vapidKey(87),
+    VAPID_PRIVATE_KEY: vapidKey(43),
+
+    // Lets our scheduler, and nobody else, start the reminder job. Without it, the job can't be started.
+    CRON_SECRET: z
+      .string()
+      .regex(/^(.{32,})?$/, "must be at least 32 characters (openssl rand -base64 32)")
+      .optional(),
+
+    // Growing Together is invite-only: creating an account needs an invitation, unless this is "true".
     ALLOW_OPEN_SIGN_UP: z
       .enum(["true", "false"])
       .default("false")
@@ -29,6 +52,14 @@ const envSchema = z
     if (env.EMAIL_TRANSPORT === "resend") {
       if (!env.RESEND_API_KEY) context.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "is required for resend" });
       if (!env.EMAIL_FROM) context.addIssue({ code: "custom", path: ["EMAIL_FROM"], message: "is required for resend" });
+    }
+    if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
+      const missing = env.GOOGLE_CLIENT_ID ? "GOOGLE_CLIENT_SECRET" : "GOOGLE_CLIENT_ID";
+      context.addIssue({ code: "custom", path: [missing], message: "is required for Google sign-in" });
+    }
+    if (Boolean(env.VAPID_PUBLIC_KEY) !== Boolean(env.VAPID_PRIVATE_KEY)) {
+      const missing = env.VAPID_PUBLIC_KEY ? "VAPID_PRIVATE_KEY" : "VAPID_PUBLIC_KEY";
+      context.addIssue({ code: "custom", path: [missing], message: "is required for push notifications" });
     }
     // Printed emails contain sign-in links, and on Vercel the terminal is a log that other people can read.
     if (env.EMAIL_TRANSPORT === "console" && env.VERCEL) {

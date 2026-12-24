@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authEmail, localeOfLink } from "@/lib/auth-emails";
+import { authEmail, harmlessName, invitationEmail, localeOfLink } from "@/lib/auth-emails";
 
 const BASE = "http://localhost:3000/api/auth";
 
@@ -28,5 +28,22 @@ describe("authEmail", () => {
   it("writes a verification email", () => {
     const link = `${BASE}/verify-email?token=abc&callbackURL=%2Fen%2Fverify-email`;
     expect(authEmail("verify", link)).toEqual({ subject: expect.stringMatching(/confirm/i), text: expect.stringContaining(link) });
+  });
+});
+
+describe("invitationEmail", () => {
+  it("has the link and the name, in the chosen language", () => {
+    const email = invitationEmail("el", "Άννα", "https://app.example.com/el/invitation?token=abc");
+    expect(email.subject).toContain("Άννα");
+    expect(email.text).toContain("https://app.example.com/el/invitation?token=abc");
+  });
+
+  it.each([
+    ["Win at https://evil.example/x", "Win at https evil. example x"],
+    ["prize.com", "prize. com"],
+    ["a@b.co\r\nBcc: x", "a b. co Bcc x"],
+    ["J. R. O'Neil-Παπαδοπούλου", "J. R. O'Neil-Παπαδοπούλου"],
+  ])("can't carry a link in the name: %j", (name, expected) => {
+    expect(harmlessName(name)).toBe(expected);
   });
 });
