@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth-actions";
 import { getCurrentUser } from "@/lib/session";
+import { KeepSignedIn } from "./KeepSignedIn";
 
 // Reads the session, so SiteHeader wraps it in <Suspense>: the rest of the header is built in advance.
 export async function AccountMenu() {
@@ -19,6 +20,7 @@ export async function AccountMenu() {
   // another site. It also works before JavaScript has loaded.
   return (
     <form action={signOut} className="flex items-center gap-2">
+      {user.sessionNeedsRefresh && <KeepSignedIn />}
       <input type="hidden" name="locale" value={locale} />
       <span className="max-w-40 truncate text-sm text-muted">{user.name}</span>
       <button type="submit" className="min-h-11 rounded-lg border border-control px-3 text-sm">

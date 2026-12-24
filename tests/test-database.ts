@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { connectionOptions } from "@/db/connection";
 import * as schema from "@/db/schema";
 
@@ -20,11 +20,24 @@ export async function openTestDatabase() {
 
   const pool = new Pool({ ...options, max: 10 });
   const db = drizzle(pool, { schema });
+  let held: PoolClient | undefined;
   try {
+    // Vitest runs test files at the same time. This lock makes the ones that share this database take turns;
+    // Postgres releases it when the connection closes, even after a crash.
+    const lock = await pool.connect();
+    await lock.query("select pg_advisory_lock(1)");
+    held = lock;
     await migrate(db, { migrationsFolder: "drizzle" });
   } catch (error) {
+    held?.release(true);
     await pool.end();
     throw new Error("The test database can't be reached or migrated. Is it running? npm run db:start", { cause: error });
   }
-  return { db, close: () => pool.end() };
+  return {
+    db,
+    close: () => {
+      held?.release(true);
+      return pool.end();
+    },
+  };
 }

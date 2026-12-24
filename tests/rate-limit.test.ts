@@ -12,7 +12,7 @@ const BASE_URL = "http://localhost:3000";
 let database: Awaited<ReturnType<typeof openTestDatabase>>;
 beforeAll(async () => {
   database = await openTestDatabase();
-});
+}, 60_000);
 afterAll(() => database?.close());
 beforeEach(() => database.db.execute(sql`truncate rate_limits, users cascade`));
 

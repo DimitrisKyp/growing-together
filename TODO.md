@@ -198,7 +198,7 @@ Work from top to bottom. Each phase ends with something deployed and usable.
 
 - [x] 1.1 Set up Better Auth: email + password, verification, password reset. Sign-up stays closed unless `ALLOW_OPEN_SIGN_UP=true`, until invitations exist
 - [ ] 1.2 Add Google sign-in and define when accounts may be linked
-- [ ] 1.3 Review session security: cookie flags, expiry, revocation, CSRF
+- [x] 1.3 Review session security: cookie flags, expiry, revocation, CSRF (`tests/session-security.test.ts`)
 - [x] 1.4 Add rate limits to sign-in, sign-up and password reset, counted in Postgres (`src/lib/rate-limit.ts`)
 - [ ] 1.5 Build onboarding and profile: one picture, name, birthday, language, theme, roast level
 - [ ] 1.6 Email invitations: random token stored as a hash, single use, expires in 7 days. Rate limit sending them
